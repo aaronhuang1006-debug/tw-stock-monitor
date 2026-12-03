@@ -735,7 +735,7 @@ NAV_HTML = """
 
 NAV_JS = """
 const NAV_STACK = [];
-function navState() { return { q: searchQuery, f: activeFilter, y: window.scrollY }; }
+function navState() { return { q: searchQuery, s: activeScope, f: activeFilter, y: window.scrollY }; }
 // Searching hides the trend chart and weekly panel above the search box and shows the navbar, so
 // the page would jump. keepSearch() re-renders while holding the search box at the same spot on screen
 // (and keeps the page tall enough that the browser doesn't clamp the scroll position).
@@ -756,7 +756,7 @@ function searchToView() {
   window.scrollTo(0, Math.max(0, box.getBoundingClientRect().top + window.scrollY - offset));
 }
 function navApply(st, scroll) {
-  searchQuery = st.q; activeFilter = st.f;
+  searchQuery = st.q; activeScope = st.s || "all"; activeFilter = st.f;
   document.getElementById("search-input").value = st.q;
   if (scroll === "search") { render(); searchToView(); return; }
   if (typeof scroll === "number" || scroll === "top") document.body.style.minHeight = "";
@@ -766,16 +766,16 @@ function navApply(st, scroll) {
 }
 function navTo(next, toTop) {
   const cur = navState();
-  if (cur.q === next.q && cur.f === next.f) return;
+  if (cur.q === next.q && cur.f === next.f && cur.s === (next.s || activeScope)) return;
   NAV_STACK.push(cur);
-  navApply({ q: next.q, f: next.f }, toTop ? "top" : undefined);
+  navApply({ q: next.q, s: next.s || activeScope, f: next.f }, toTop ? "top" : undefined);
 }
 function openStock(sid) {
   // land on the search box with the stock's card right below it, not the top of the page
   const cur = navState();
   if (cur.q === sid) { searchToView(); return; }
   NAV_STACK.push(cur);
-  navApply({ q: sid, f: activeFilter }, "search");
+  navApply({ q: sid, s: activeScope, f: activeFilter }, "search");
 }
 function navBack() {
   if (!NAV_STACK.length) return;
@@ -784,17 +784,18 @@ function navBack() {
 }
 function navHome() {
   NAV_STACK.length = 0;
-  navApply({ q: "", f: "all" }, "top");
+  navApply({ q: "", s: "all", f: "all" }, "top");
 }
 function renderNav() {
-  const home = !searchQuery.trim() && activeFilter === "all";
+  const home = !searchQuery.trim() && activeFilter === "all" && activeScope === "all";
   const bar = document.getElementById("navbar");
   bar.hidden = home && !NAV_STACK.length;
   document.getElementById("nav-back").disabled = !NAV_STACK.length;
   document.getElementById("nav-home").disabled = home;
   const where = document.getElementById("nav-where");
   if (searchQuery.trim()) where.textContent = `搜尋:${searchQuery.trim()}`;
-  else if (activeFilter !== "all") where.textContent = `篩選:${CATS[activeFilter] ? CATS[activeFilter].label : activeFilter}`;
+  else if (activeScope !== "all" || activeFilter !== "all")
+    where.textContent = [activeScope !== "all" ? LIST_LABEL[activeScope] : "", activeFilter !== "all" && CATS[activeFilter] ? CATS[activeFilter].label : ""].filter(Boolean).join(" · ");
   else where.textContent = "主畫面";
 }
 document.getElementById("nav-back").addEventListener("click", navBack);
@@ -997,7 +998,7 @@ function mineTags(sid) {
 }
 function listNote() {
   const el = document.getElementById("list-note");
-  const showing = !searchQuery.trim() && (activeFilter === "hold" || activeFilter === "watch");
+  const showing = !searchQuery.trim() && activeScope !== "all";
   el.hidden = !showing;
   if (!showing) return;
   const where = listMode === "db" ? "清單存在你的帳號,換裝置也看得到。"
@@ -1309,6 +1310,14 @@ body {{ margin: 0; padding: 28px 20px 48px; background: var(--bg); color: var(--
 .search {{ display: flex; gap: 8px; margin-bottom: 16px; }}
 .search input {{ flex: 1; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size: 14px; font-family: inherit; }}
 .search button {{ font-family: inherit; font-size: 13px; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink-soft); cursor: pointer; }}
+.scopes {{ display: flex; gap: 0; margin-bottom: 10px; border-bottom: 1px solid var(--line-strong); overflow-x: auto; }}
+.scopes button {{ font-family: inherit; font-size: 15px; font-weight: 500; padding: 9px 16px 8px; background: none; border: 0;
+  border-bottom: 3px solid transparent; margin-bottom: -1px; color: var(--ink-soft); cursor: pointer; white-space: nowrap; }}
+.scopes button:hover {{ color: var(--ink); }}
+.scopes button.active {{ color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }}
+.scopes button:focus-visible {{ outline: 2px solid var(--accent); outline-offset: -2px; }}
+.scopes .n {{ font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--ink-faint); margin-left: 4px; font-weight: 400; }}
+.below {{ margin-top: 28px; }}
 .filters {{ display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }}
 .filters button {{ font-family: inherit; font-size: 13px; padding: 7px 14px; border-radius: 999px;
   border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); cursor: pointer; transition: border-color .12s, background .12s; }}
@@ -1379,16 +1388,14 @@ footer {{ margin-top: 28px; font-size: 12px; color: var(--ink-faint); border-top
     <div class="stat"><p class="label">弱勢趨勢</p><p class="value fall">{len({a["stock_id"] for a in alerts if a["signal"] in WEAK_SET})}</p></div>
   </div>
 {_thermo_html(alerts, n_eval, thermo_note)}
-{wx_html}
-{trend_ui.TREND_HTML}
   <div class="search">
     <input type="text" id="search-input" placeholder="{m["placeholder"]}">
     <button type="button" id="search-clear">清除</button>
   </div>
 
+  <div id="scopes" class="scopes" role="tablist" aria-label="範圍"></div>
   <div id="filters" class="filters"></div>
   <p id="list-note" class="list-note" hidden></p>
-{guide_html}{_track_html(tracking, n_eval)}
   <div id="table-wrap" class="table-wrap">
     <table>
       <thead><tr><th>代號</th><th>名稱</th><th>產業</th><th>觸發訊號 <span class="th-hint">點任一列看個股</span></th></tr></thead>
@@ -1403,6 +1410,11 @@ footer {{ margin-top: 28px; font-size: 12px; color: var(--ink-faint); border-top
     <span><i class="dot" style="background:var(--vol)"></i>成交量異常</span>
     <span><i class="dot" style="background:var(--warn)"></i>月線乖離≥15%/25%/35%(紅=漲離、綠=跌離;顏色越深級數越高)</span>
     <span><i class="dot" style="background:var(--line-strong)"></i>參考:均線/MACD/週線交叉、站上/跌破5日線與月線({"" if us else "回測預測力接近0;"}5日線不計入觸發檔數)</span>
+  </div>
+  <div class="below">
+{wx_html}
+{trend_ui.TREND_HTML}
+{guide_html}{_track_html(tracking, n_eval)}
   </div>
   <footer>資料來源:{m["source"]} · 指標:MA交叉/收盤穿越5日線與月線/RSI/MACD/布林通道/成交量/新高新低,日線與週線各算一套(週線用5週vs20週、60週新高低,只在週收盤判斷;卡片上週線數值為含本週的暫時值),任一觸發即列入 · 搜尋可查全部{n_eval}檔目前數值 · 僅供個人參考,非投資建議</footer>
 </div>
@@ -1430,24 +1442,44 @@ function badgeStyle(cat) {{
 {_CARD_HTML_FN_ARTIFACT}
 {WEEKLY_CROSS_JS}
 
+// Two levels: the scope tabs (全部 / 我的持股 / 我的關注) pick which stocks, the chips below pick a signal.
+let activeScope = "all";
 let activeFilter = "all";
 let searchQuery = "";
+const SCOPES = [["all", "全部"], ["hold", "我的持股"], ["watch", "我的關注"]];
+
+function scopeBase() {{
+  return activeScope === "all" ? STOCKS : STOCKS.filter(s => inList(activeScope, s.stock_id));
+}}
 
 function renderFilters() {{
+  const tabs = document.getElementById("scopes");
   const el = document.getElementById("filters");
-  if (searchQuery.trim()) {{ el.style.display = "none"; return; }}
-  el.style.display = "flex";
-  const triggered = STOCKS.filter(s => s.signals.length > 0);
-  const counts = {{ all: STOCKS.filter(isCore).length }};
-  Object.keys(CATS).forEach(k => {{ counts[k] = triggered.filter(a => stockCats(a).has(k)).length; }});
+  if (searchQuery.trim()) {{ tabs.style.display = "none"; el.style.display = "none"; return; }}
+  tabs.style.display = "flex"; el.style.display = "flex";
+  tabs.innerHTML = "";
+  SCOPES.forEach(([key, label]) => {{
+    const btn = document.createElement("button"); btn.type = "button"; btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", key === activeScope ? "true" : "false");
+    const n = key === "all" ? STOCKS.filter(isCore).length : LISTS[key].length;
+    btn.innerHTML = `${{label}}<span class="n">${{n}}</span>`;
+    btn.className = key === activeScope ? "active" : "";
+    btn.addEventListener("click", () => {{ navTo({{ q: "", s: key, f: "all" }}); }});
+    tabs.appendChild(btn);
+  }});
+  const base = scopeBase();
+  const counts = {{ all: activeScope === "all" ? base.filter(isCore).length : base.length }};
+  Object.keys(CATS).forEach(k => {{ counts[k] = base.filter(a => a.signals.length && stockCats(a).has(k)).length; }});
   el.innerHTML = "";
-  counts.hold = LISTS.hold.length; counts.watch = LISTS.watch.length;
-  const items = [["all", "全部"], ["hold", "我的持股"], ["watch", "我的關注"]].concat(Object.keys(CATS).map(k => [k, CATS[k].label]));
+  const mine = activeScope !== "all";
+  const items = [["all", mine ? "全部個股" : "全部訊號"]].concat(Object.keys(CATS).map(k => [k, CATS[k].label]));
   items.forEach(([key, label]) => {{
+    // inside 我的持股/我的關注 only show the signals that actually appear in that list
+    if (mine && key !== "all" && !counts[key] && key !== activeFilter) return;
     const btn = document.createElement("button"); btn.type = "button";
     btn.textContent = `${{label}} (${{counts[key]}})`;
-    btn.className = (key === activeFilter ? "active" : "") + (key === "hold" || key === "watch" ? " mine" : "");
-    btn.addEventListener("click", () => {{ navTo({{ q: "", f: key }}); }});
+    btn.className = key === activeFilter ? "active" : "";
+    btn.addEventListener("click", () => {{ navTo({{ q: "", s: activeScope, f: key }}); }});
     el.appendChild(btn);
   }});
 }}
@@ -1457,9 +1489,9 @@ function getVisible() {{
     const exact = STOCKS.filter(s => s.stock_id === searchQuery.trim());
     return exact.length ? exact : STOCKS.filter(s => matchesSearch(s, searchQuery));
   }}
-  if (activeFilter === "hold" || activeFilter === "watch") return STOCKS.filter(s => inList(activeFilter, s.stock_id));
-  const triggered = STOCKS.filter(s => s.signals.length > 0);
-  return activeFilter === "all" ? STOCKS.filter(isCore) : triggered.filter(s => stockCats(s).has(activeFilter));
+  const base = scopeBase();
+  if (activeFilter === "all") return activeScope === "all" ? base.filter(isCore) : base;
+  return base.filter(s => s.signals.length && stockCats(s).has(activeFilter));
 }}
 
 function render() {{
@@ -1478,7 +1510,8 @@ function render() {{
     emptyMsg.style.display = "block";
     emptyMsg.textContent = searching
       ? `查無「${{searchQuery}}」相關股票(僅收錄{m["universe"]}共{n_eval}檔)`
-      : (activeFilter === "hold" || activeFilter === "watch") ? `${{LIST_LABEL[activeFilter]}}還是空的。`
+      : (activeScope !== "all" && !scopeBase().length) ? `${{LIST_LABEL[activeScope]}}還是空的。`
+      : activeScope !== "all" ? `${{LIST_LABEL[activeScope]}}裡今天沒有這類訊號。`
       : "今日無觸發訊號。";
   }} else {{
     emptyMsg.style.display = "none";
