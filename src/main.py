@@ -116,7 +116,7 @@ def main() -> None:
         if df.iloc[-1]["date"] != effective_date:
             continue
 
-        tails[stock_id] = df[list(history.SERIES_COLS)].tail(history.SERIES_DAYS)
+        tails[stock_id] = history.with_wma5(df)[list(history.SERIES_COLS)].tail(history.SERIES_DAYS)
 
         weekly = indicators.weekly_table(df, ind_cfg)
 

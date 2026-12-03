@@ -114,7 +114,20 @@ def replay_missing(conn, universe: list[dict], ind_cfg: dict, hist: dict, exclud
 
 
 SERIES_DAYS = 120  # per-stock chart: about six months of daily bars
-SERIES_COLS = ("date", "open", "high", "low", "close", "volume", "ma20", "ma60")
+SERIES_COLS = ("date", "open", "high", "low", "close", "volume", "ma5", "ma20", "ma60", "wma5")
+
+
+def with_wma5(df: pd.DataFrame) -> pd.DataFrame:
+    """5-week moving average on the daily axis: each day averages the last four completed weekly
+    closes and that day's close (the running close of the current week), i.e. what the weekly
+    chart's MA5 showed on that day."""
+    d = pd.to_datetime(df["date"])
+    week = d.dt.strftime("%G-%V")
+    wk_close = df.groupby(week, sort=False)["close"].last()
+    prev4 = wk_close.rolling(4).sum().shift(1)  # sum of the four weeks before each week
+    out = df.copy()
+    out["wma5"] = (week.map(prev4).astype(float) + df["close"]) / 5
+    return out
 
 
 def _sig(val, digits: int = 4, whole: bool = True):
@@ -135,7 +148,7 @@ def build_series(tails: dict[str, pd.DataFrame], ndays: int = SERIES_DAYS, vol_u
     """Daily bars per stock for the candlestick chart, aligned on one shared date axis.
 
     Per stock: o/h/l/c (o/h/l to ~4 significant digits, c at full 2-decimal precision), v (volume / vol_unit),
-    m (20-day MA), q (60-day MA). Missing days are null.
+    m (20-day MA), q (60-day MA), f (5-day MA), w (5-week MA on the daily axis). Missing days are null.
     """
     all_dates = sorted({d for t in tails.values() for d in t["date"]})
     dates = all_dates[-ndays:]
@@ -156,6 +169,6 @@ def build_series(tails: dict[str, pd.DataFrame], ndays: int = SERIES_DAYS, vol_u
         values[sid] = {
             "o": col("open", _sig), "h": col("high", _sig), "l": col("low", _sig), "c": col("close", price),
             "v": col("volume", lambda x: _sig(None if x is None or pd.isna(x) else float(x) / vol_unit, 3, whole=False)),
-            "m": col("ma20", _sig), "q": col("ma60", _sig),
+            "m": col("ma20", _sig), "q": col("ma60", _sig), "f": col("ma5", _sig), "w": col("wma5", _sig),
         }
     return {"dates": dates, "v": values}

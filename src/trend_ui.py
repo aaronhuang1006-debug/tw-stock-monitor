@@ -424,7 +424,7 @@ function redrawStockCharts() {
   });
 }
 // Overlay toggles: 切線 (A) and 支撐壓力 (C), off by default, remembered per browser.
-const scOpt = { tl: false, sr: false };
+const scOpt = { d5: true, w5: true, tl: false, sr: false };
 try { Object.assign(scOpt, JSON.parse(localStorage.getItem('sc-opt') || '{}')); } catch (e) {}
 
 // Swing points: a bar whose high (low) is the highest (lowest) of the k bars on each side.
@@ -519,6 +519,7 @@ function candleChart(stock, ser, byDate) {
   const dates = SER.dates.slice(from, to);
   const cut = k => (ser[k] || []).slice(from, to);
   const o = cut('o'), h = cut('h'), l = cut('l'), c = cut('c'), v = cut('v'), m = cut('m'), q = cut('q');
+  const f5 = scOpt.d5 ? cut('f') : [], w5 = scOpt.w5 ? cut('w') : [];
   const prevC = from > 0 ? ser.c[from - 1] : null;
   const n = dates.length;
   const W = chartWidth();
@@ -537,7 +538,7 @@ function candleChart(stock, ser, byDate) {
   const extra = [];
   tlines.forEach(([, t]) => { extra.push(t.at(Math.max(from, t.i1)), t.at(to - 1)); });
   levels.forEach(([, g]) => extra.push(g.lo, g.hi));
-  const pv = [...hi, ...lo, ...m, ...q, ...extra].filter(x => x !== null && x !== undefined);
+  const pv = [...hi, ...lo, ...m, ...q, ...f5, ...w5, ...extra].filter(x => x !== null && x !== undefined);
   if (!pv.length) return '<p class="hist-empty">資料不足,畫不出走勢。</p>';
   // Fit the price panel to the data (small margin) instead of rounding out to whole ticks,
   // so the candles use the full height; gridlines are the nice ticks that fall inside.
@@ -598,14 +599,14 @@ function candleChart(stock, ser, byDate) {
     svg += `<rect x="${(X(i) - bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.5, vTop + volH - y).toFixed(1)}" style="fill:var(${col})" opacity="${spike ? 1 : 0.45}"/>`;
   });
   // moving averages
-  [[q, '--info'], [m, '--warn']].forEach(([vals, col]) => {
+  [[q, '--info', ''], [m, '--warn', ''], [w5, '--vol', '5 3'], [f5, '--ink-faint', '']].forEach(([vals, col, dash]) => {
     let d = '', pen = false;
     vals.forEach((val, i) => {
       if (val === null || val === undefined) { pen = false; return; }
       d += `${pen ? 'L' : 'M'}${X(i).toFixed(1)},${Y(val).toFixed(1)}`;
       pen = true;
     });
-    if (d) svg += `<path d="${d}" fill="none" style="stroke:var(${col})" stroke-width="1.6" stroke-linejoin="round" opacity=".9"/>`;
+    if (d) svg += `<path d="${d}" fill="none" style="stroke:var(${col})" stroke-width="${col === '--ink-faint' ? 1.3 : 1.6}"${dash ? ` stroke-dasharray="${dash}"` : ''} stroke-linejoin="round" opacity=".9"/>`;
   });
   // support / resistance bands (C), drawn under the candles
   levels.forEach(([kind, g]) => {
@@ -685,7 +686,7 @@ function candleChart(stock, ser, byDate) {
       <div>開 <b>${nfmt(o[i])}</b> 高 <b>${nfmt(h[i])}</b></div>
       <div>低 <b>${nfmt(l[i])}</b> 收 <b>${nfmt(c[i])}</b></div>
       <div>量 <b>${vfmt(v[i])}</b>${VOL_UNIT}</div>
-      <div><i class="sw" style="background:var(--warn)"></i>月線 <b>${nfmt(m[i])}</b> <i class="sw" style="background:var(--info);margin-left:6px"></i>季線 <b>${nfmt(q[i])}</b></div>${tlTip(i)}${sig}`;
+      <div><i class="sw" style="background:var(--warn)"></i>月線 <b>${nfmt(m[i])}</b> <i class="sw" style="background:var(--info);margin-left:6px"></i>季線 <b>${nfmt(q[i])}</b></div>${scOpt.d5 || scOpt.w5 ? `<div>${scOpt.d5 ? `<i class="sw" style="background:var(--ink-faint)"></i>5日線 <b>${nfmt(f5[i])}</b> ` : ''}${scOpt.w5 ? `<i class="sw" style="background:var(--vol);margin-left:6px"></i>5週線 <b>${nfmt(w5[i])}</b>` : ''}</div>` : ''}${tlTip(i)}${sig}`;
   };
   CHART_REG[id] = { spec: { tip }, W, padL, plotW, n, X, dates, idx: px => Math.floor((px - padL) / slot) };
 
@@ -717,7 +718,7 @@ function candleChart(stock, ser, byDate) {
       <div class="sc-ctrl">
         <div class="chips" role="group" aria-label="期間">${chips}</div>
         <div class="chips" role="group" aria-label="縮放">${zoomBtns}</div>
-        <div class="chips" role="group" aria-label="輔助線">${optBtn('tl', '切線')}${optBtn('sr', '支撐壓力')}</div>
+        <div class="chips" role="group" aria-label="輔助線">${optBtn('d5', '5日線')}${optBtn('w5', '5週線')}${optBtn('tl', '切線')}${optBtn('sr', '支撐壓力')}</div>
       </div>
     </div>
     <div class="chart" data-id="${id}">${svg}<div class="tip" hidden></div></div>
@@ -727,6 +728,8 @@ function candleChart(stock, ser, byDate) {
       <span><i class="cdl" style="background:var(--fall);border-color:var(--fall)"></i>下跌</span>
       <span><i class="sw" style="border-color:var(--warn)"></i>月線(20日)</span>
       <span><i class="sw" style="border-color:var(--info)"></i>季線(60日)</span>
+      ${scOpt.d5 ? '<span><i class="sw" style="border-color:var(--ink-faint)"></i>5日線</span>' : ''}
+      ${scOpt.w5 ? '<span><i class="sw" style="border-color:var(--vol);border-top-style:dashed"></i>5週線(本週用今天收盤暫算)</span>' : ''}
       <span style="color:var(--rise)">▲ 強勢趨勢訊號</span>
       <span style="color:var(--fall)">▼ 弱勢趨勢訊號</span>
       <span><i class="dot" style="background:var(--vol);border-radius:2px"></i>量能異常</span>
