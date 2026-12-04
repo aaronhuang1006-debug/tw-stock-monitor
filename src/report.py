@@ -1010,9 +1010,9 @@ function cpRows() {
       key = d; cls = 'up';
       val = `${pp(d)}個百分點 <small>(${(CP.tab === 'small' ? r.small : r.big400).toFixed(1)}%)</small>`;
     } else {
-      if (r.mb20p === undefined || r.mb20p === null || !(r.mb20 > 0)) continue;
-      key = r.mb20p; cls = 'up';
-      val = `${zhang(r.mb20)} <small>(${pp(r.mb20p, 1)}%)</small>`;
+      if (r.mb20s === undefined || !(r.mb20 > 0)) continue;
+      key = r.mb20s; cls = 'up';
+      val = `${zhang(r.mb20)} <small>(占股本${pp(r.mb20s)}%)</small>`;
     }
     rows.push({ sid, st, key, val, cls });
   }
@@ -1040,7 +1040,7 @@ function renderChipsPanel() {
     tsell: `近${CP.win}個交易日投信累計賣超最多的股票,依占股本比例排序。`,
     small: '持股不到50張的散戶,合計持股比例比上週增加最多的股票(括號是目前比例)。常被解讀為籌碼從大戶流向散戶。',
     big: '持股400張以上的大戶,合計持股比例比上週增加最多的股票(括號是目前比例)。',
-    margin: '融資餘額近20個交易日增加最多的股票,依增加百分比排序。融資多半是散戶借錢買進。',
+    margin: '融資餘額近20個交易日增加最多的股票,依增加張數占股本的比例排序(避免原本融資很少的股票因為基數小而排在前面)。融資多半是散戶借錢買進。',
   }[CP.tab];
   const list = document.getElementById('cp-list');
   const rows = cpRows();

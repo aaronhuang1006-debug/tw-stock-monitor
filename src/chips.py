@@ -172,6 +172,8 @@ def summarize(conn, stock_ids: list[str], end_date: str, weekly_path: Path) -> d
         return out
     last5, last20 = set(days[-5:]), set(days[-20:])
     for sid, g in df.groupby("stock_id"):
+        if sid.startswith("00"):  # ETFs: flows mostly reflect creations/redemptions, not views on a company
+            continue
         g = g.sort_values("date")
         shares = (w_now.get(sid) or {}).get("shares")
         rec = {}
@@ -190,6 +192,8 @@ def summarize(conn, stock_ids: list[str], end_date: str, weekly_path: Path) -> d
             rec["mb"] = cur
             rec["mb20"] = cur - ref
             rec["mb20p"] = round((cur - ref) / ref * 100, 1) if ref else None
+            if shares:
+                rec["mb20s"] = round((cur - ref) * 1000 / shares * 100, 3)  # change as % of shares
         now, prev = w_now.get(sid), w_prev.get(sid)
         if now:
             rec["small"], rec["big400"], rec["big1000"], rec["holders"] = now["small"], now["big400"], now["big1000"], now["holders"]
