@@ -560,6 +560,7 @@ function cardHtml(stock) {{
     <div class="stock-card-head"><span class="code">${{stock.stock_id}}</span><span class="name">${{stock.name}}</span><span class="industry">${{stock.industry}}</span>${{listToggles(stock.stock_id)}}</div>
     ${{badgesHtml}}
     ${{stockChartHtml(stock)}}
+    ${{chipHtml(stock)}}
     <details class="more-stats"><summary>全部指標數值<span class="ms-peek">RSI ${{fmt(stock.rsi)}} · 量比 ${{fmt(stock.vol_ratio, 'x')}} · 週RSI ${{fmt(stock.wrsi)}}</span></summary><div class="mini-grid">${{grid}}</div></details>
     ${{newsHtml}}
     ${{stockHistoryHtml(stock)}}
@@ -936,6 +937,148 @@ def _breadth_html(b: dict | None, alerts: list[dict], m: dict) -> str:
             f'(站上季線比例≥60%/≤40%),這些門檻還沒用回測驗證過,下一階段會用十年資料檢驗。</p></section>')
 
 
+CHIPS_CSS = """
+.chips-panel { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 0 0 20px; box-shadow: var(--shadow); }
+.cp-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.cp-head h2 { font-size: 17px; margin: 0; }
+.cp-when { font-size: 12px; color: var(--ink-faint); }
+.cp-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.cp-bar button { font-family: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: var(--paper); color: var(--ink-soft); cursor: pointer; }
+.cp-bar button.active { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.cp-bar .sep { width: 1px; background: var(--line-strong); margin: 2px 4px; }
+.cp-desc { font-size: 12.5px; color: var(--ink-soft); margin: 0 0 8px; line-height: 1.6; }
+.cp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+.cp-item { display: flex; align-items: baseline; gap: 8px; padding: 7px 10px; border-radius: 8px; background: var(--bg);
+  border: 1px solid transparent; cursor: pointer; font-family: inherit; font-size: 13px; color: var(--ink); text-align: left; min-width: 0; }
+.cp-item:hover { border-color: var(--line-strong); }
+.cp-item .rk { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--ink-faint); width: 1.4em; }
+.cp-item .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-item .nm small { color: var(--ink-faint); font-family: "IBM Plex Mono", monospace; margin-right: 4px; }
+.cp-item .val { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; white-space: nowrap; }
+.cp-item .val small { color: var(--ink-faint); }
+.cp-item .mine { font-size: 10.5px; padding: 0 5px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
+.cp-note { font-size: 11.5px; color: var(--ink-faint); margin: 10px 0 0; line-height: 1.6; }
+.cp-item .up, .chip-grid .up { color: var(--rise); } .cp-item .dn, .chip-grid .dn { color: var(--fall); }
+.chip-rows { margin: 10px 0 0; border-top: 1px solid var(--line); padding-top: 10px; }
+.chip-rows h4 { font-size: 13px; margin: 0 0 6px; color: var(--ink); font-weight: 600; }
+.chip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px 14px; font-size: 12.5px; }
+.chip-grid div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed var(--line); padding: 3px 0; }
+.chip-grid span { color: var(--ink-soft); }
+.chip-grid b { font-family: "IBM Plex Mono", monospace; font-weight: 500; white-space: nowrap; }
+"""
+
+CHIPS_HTML = """
+  <section id="chips-panel" class="chips-panel" aria-label="籌碼動向" hidden>
+    <div class="cp-head"><h2>籌碼動向</h2><span id="cp-when" class="cp-when"></span></div>
+    <div id="cp-bar" class="cp-bar"></div>
+    <p id="cp-desc" class="cp-desc"></p>
+    <div id="cp-list" class="cp-list"></div>
+    <p class="cp-note">法人買賣超與融資來自證交所,股權分散表來自集保結算所(每週五的資料,週六公布)。「占股本」是買賣超股數除以集保總股數。這些只描述「誰在買、誰在賣」,還沒有經過回測驗證,不列為訊號。</p>
+  </section>
+"""
+
+CHIPS_JS = r"""
+const CP = { win: 5, tab: 'fbuy' };
+function zhang(n) {
+  if (n === null || n === undefined) return '—';
+  const a = Math.abs(n), sg = n > 0 ? '+' : n < 0 ? '−' : '';
+  return sg + (a >= 10000 ? (a / 10000).toFixed(a >= 100000 ? 0 : 1) + '萬' : a.toLocaleString()) + '張';
+}
+function pp(x, d = 2) { return x === null || x === undefined ? '' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(d); }
+const CP_TABS = [
+  ['fbuy', '外資買超', 'daily'], ['fsell', '外資賣超', 'daily'], ['tbuy', '投信買超', 'daily'], ['tsell', '投信賣超', 'daily'],
+  ['small', '散戶增加', 'weekly'], ['big', '大戶增加', 'weekly'], ['margin', '融資增加', 'margin'],
+];
+function cpRows() {
+  if (!CHIPS || !CHIPS.s) return [];
+  const w = CP.win, rows = [];
+  for (const [sid, r] of Object.entries(CHIPS.s)) {
+    const st = STOCK_BY_ID[sid]; if (!st) continue;
+    let key = null, val = '', cls = '';
+    if (['fbuy', 'fsell', 'tbuy', 'tsell'].includes(CP.tab)) {
+      const k = CP.tab[0], z = r[k + w], p = r[k + w + 'p'];
+      if (z === undefined) continue;
+      key = p !== undefined ? p : z / 1e6;
+      if (CP.tab.endsWith('sell')) key = -key;
+      if (!(key > 0)) continue;
+      cls = z >= 0 ? 'up' : 'dn';
+      val = `${zhang(z)}${p !== undefined ? ` <small>(${pp(p)}%)</small>` : ''}`;
+    } else if (CP.tab === 'small' || CP.tab === 'big') {
+      const d = CP.tab === 'small' ? r.d_small : r.d_big400;
+      if (d === undefined || !(d > 0)) continue;
+      key = d; cls = 'up';
+      val = `${pp(d)}個百分點 <small>(${(CP.tab === 'small' ? r.small : r.big400).toFixed(1)}%)</small>`;
+    } else {
+      if (r.mb20p === undefined || r.mb20p === null || !(r.mb20 > 0)) continue;
+      key = r.mb20p; cls = 'up';
+      val = `${zhang(r.mb20)} <small>(${pp(r.mb20p, 1)}%)</small>`;
+    }
+    rows.push({ sid, st, key, val, cls });
+  }
+  return rows.sort((a, b) => b.key - a.key).slice(0, 12);
+}
+function renderChipsPanel() {
+  const box = document.getElementById('chips-panel');
+  if (!box || !CHIPS || !CHIPS.s || !Object.keys(CHIPS.s).length) return;
+  box.hidden = false;
+  document.getElementById('cp-when').textContent =
+    `法人/融資至 ${CHIPS.date}(累積 ${CHIPS.days} 天)` + (CHIPS.week ? ` · 股權分散 ${CHIPS.week} 那週` : '');
+  const bar = document.getElementById('cp-bar');
+  const btn = (lab, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = lab; b.className = on ? 'active' : ''; b.addEventListener('click', fn); return b; };
+  bar.innerHTML = '';
+  CP_TABS.forEach(([k, lab]) => bar.appendChild(btn(lab, CP.tab === k, () => { CP.tab = k; renderChipsPanel(); })));
+  const kind = CP_TABS.find(t => t[0] === CP.tab)[2];
+  if (kind === 'daily') {
+    const sep = document.createElement('span'); sep.className = 'sep'; bar.appendChild(sep);
+    [5, 20].forEach(n => bar.appendChild(btn(`近${n}日`, CP.win === n, () => { CP.win = n; renderChipsPanel(); })));
+  }
+  document.getElementById('cp-desc').textContent = {
+    fbuy: `近${CP.win}個交易日外資(不含外資自營商)累計買超最多的股票,依占股本比例排序。`,
+    fsell: `近${CP.win}個交易日外資累計賣超最多的股票,依占股本比例排序。`,
+    tbuy: `近${CP.win}個交易日投信累計買超最多的股票,依占股本比例排序。投信規模比外資小,在中小型股的影響通常比較明顯。`,
+    tsell: `近${CP.win}個交易日投信累計賣超最多的股票,依占股本比例排序。`,
+    small: '持股不到50張的散戶,合計持股比例比上週增加最多的股票(括號是目前比例)。常被解讀為籌碼從大戶流向散戶。',
+    big: '持股400張以上的大戶,合計持股比例比上週增加最多的股票(括號是目前比例)。',
+    margin: '融資餘額近20個交易日增加最多的股票,依增加百分比排序。融資多半是散戶借錢買進。',
+  }[CP.tab];
+  const list = document.getElementById('cp-list');
+  const rows = cpRows();
+  if (!rows.length) {
+    list.innerHTML = kind === 'weekly' && !CHIPS.week_prev
+      ? '<p class="cp-desc">股權分散表每週只公布最新一週,要累積兩週才能比較增減;下次週六更新後就會有數字。</p>'
+      : '<p class="cp-desc">目前沒有符合的股票。</p>';
+    return;
+  }
+  list.innerHTML = rows.map((r, i) => {
+    const mine = typeof inList === 'function' ? (inList('hold', r.sid) ? '持股' : inList('watch', r.sid) ? '關注' : '') : '';
+    return `<button type="button" class="cp-item" data-sid="${r.sid}"><span class="rk">${i + 1}</span>` +
+      `<span class="nm"><small>${r.sid}</small>${esc(r.st.name)}</span>${mine ? `<span class="mine">${mine}</span>` : ''}` +
+      `<span class="val ${r.cls}">${r.val}</span></button>`;
+  }).join('');
+  list.querySelectorAll('.cp-item').forEach(b => b.addEventListener('click', () => openStock(b.dataset.sid)));
+}
+function chipHtml(stock) {
+  const r = CHIPS && CHIPS.s && CHIPS.s[stock.stock_id];
+  if (!r) return '';
+  const cell = (lab, v, cls) => `<div><span>${lab}</span><b class="${cls || ''}">${v}</b></div>`;
+  const flow = (k, n) => r[k + n] === undefined ? '—' : `${zhang(r[k + n])}${r[k + n + 'p'] !== undefined ? ` (${pp(r[k + n + 'p'])}%)` : ''}`;
+  const sc = x => x > 0 ? 'up' : x < 0 ? 'dn' : '';
+  const cells = [
+    cell('外資 近5日', flow('f', 5), sc(r.f5)), cell('外資 近20日', flow('f', 20), sc(r.f20)),
+    cell('投信 近5日', flow('t', 5), sc(r.t5)), cell('投信 近20日', flow('t', 20), sc(r.t20)),
+  ];
+  if (r.mb !== undefined) cells.push(cell('融資餘額(近20日)', `${r.mb.toLocaleString()}張 (${zhang(r.mb20)})`, sc(r.mb20)));
+  if (r.big400 !== undefined) {
+    cells.push(cell('大戶≥400張 持股', `${r.big400.toFixed(1)}%${r.d_big400 !== undefined ? ` (${pp(r.d_big400)})` : ''}`, sc(r.d_big400)));
+    cells.push(cell('散戶<50張 持股', `${r.small.toFixed(1)}%${r.d_small !== undefined ? ` (${pp(r.d_small)})` : ''}`, sc(r.d_small)));
+    cells.push(cell('股東人數', `${r.holders.toLocaleString()}${r.d_holders !== undefined ? ` (${r.d_holders > 0 ? '+' : ''}${r.d_holders.toLocaleString()})` : ''}`, ''));
+  }
+  return `<div class="chip-rows"><h4>籌碼 <small style="font-weight:400;color:var(--ink-faint)">括號:占股本,或跟上週比的百分點</small></h4><div class="chip-grid">${cells.join('')}</div></div>`;
+}
+"""
+
+
 def _thermo_html(alerts: list[dict], total: int, note: str | None = None) -> str:
     """Market-wide share of stocks on a daily RSI-oversold reading: a temperature gauge, not a signal."""
     n = len({a["stock_id"] for a in alerts if a["signal"] == "rsi_oversold"})
@@ -1238,7 +1381,7 @@ MARKET_US = {
 def build_artifact_html(run_date: str, alerts: list[dict], universe: list[dict], news_map: dict | None = None,
                          snapshots: list[dict] | None = None, history: dict | None = None,
                          series: dict | None = None, tracking: dict | None = None, market: dict | None = None,
-                         breadth: dict | None = None) -> str:
+                         breadth: dict | None = None, chips: dict | None = None) -> str:
     """Standalone page matching the published Claude Artifact's design (red=偏多/rise, green=偏空/fall per TWSE convention). The scheduled task reads this file's content and republishes it to the same artifact URL each trading day."""
     m = market or MARKET_TW
     # Stocks with no price for the day (delisted, taken private, data gap) are not evaluated; count what was.
@@ -1370,6 +1513,7 @@ footer {{ margin-top: 28px; font-size: 12px; color: var(--ink-faint); border-top
 {TRACK_CSS}
 {SUMMARY_CSS}
 {BREADTH_CSS}
+{CHIPS_CSS}
 </style>
 
 <div class="wrap">
@@ -1412,6 +1556,7 @@ footer {{ margin-top: 28px; font-size: 12px; color: var(--ink-faint); border-top
     <span><i class="dot" style="background:var(--line-strong)"></i>參考:均線/MACD/週線交叉、站上/跌破5日線與月線({"" if us else "回測預測力接近0;"}5日線不計入觸發檔數)</span>
   </div>
   <div class="below">
+{CHIPS_HTML if chips else ""}
 {wx_html}
 {trend_ui.TREND_HTML}
 {guide_html}{_track_html(tracking, n_eval)}
@@ -1421,6 +1566,8 @@ footer {{ margin-top: 28px; font-size: 12px; color: var(--ink-faint); border-top
 
 <script>
 const STOCKS = {json.dumps(payload, ensure_ascii=False)};
+const CHIPS = {json.dumps(chips, ensure_ascii=False, separators=(",", ":")) if chips else "null"};
+const STOCK_BY_ID = Object.fromEntries(STOCKS.map(s => [s.stock_id, s]));
 const CATS = {json.dumps(ARTIFACT_CATEGORIES, ensure_ascii=False)};
 const HIST = {hist_json};
 const SER = {series_json};
@@ -1433,6 +1580,7 @@ const NOISY = new Set({json.dumps(sorted(NOISY_CODES))});
 const RSI_NOTE = {json.dumps(rsi_note, ensure_ascii=False)};
 const isCore = s => s.signals.some(g => !NOISY.has(g.code));
 {trend_ui.TREND_JS}
+{CHIPS_JS}
 {_SEARCH_SCRIPT}
 function codeCategory(code) {{ for (const key in CATS) {{ if (CATS[key].codes.includes(code)) return key; }} return null; }}
 function stockCats(stock) {{ const s = new Set(); stock.signals.forEach(sig => {{ for (const k in CATS) {{ if (CATS[k].codes.includes(sig.code)) s.add(k); }} }}); return s; }}
@@ -1500,6 +1648,8 @@ function render() {{
   const searching = searchQuery.trim().length > 0;
   document.getElementById("trend").hidden = searching;
   document.getElementById("wx").hidden = searching || document.getElementById("wx").dataset.empty === "1";
+  const cpBox = document.getElementById("chips-panel");
+  if (cpBox) {{ if (searching) cpBox.hidden = true; else renderChipsPanel(); }}
   renderNav();
   listNote();
   const emptyMsg = document.getElementById("empty-msg");
@@ -1560,11 +1710,11 @@ render();
 def write_artifact_source(report_dir: str, run_date: str, alerts: list[dict], universe: list[dict],
                            news_map: dict | None = None, snapshots: list[dict] | None = None,
                            history: dict | None = None, series: dict | None = None, tracking: dict | None = None,
-                           breadth: dict | None = None) -> str:
+                           breadth: dict | None = None, chips: dict | None = None) -> str:
     Path(report_dir).mkdir(parents=True, exist_ok=True)
     path = Path(report_dir) / f"{run_date}_artifact.html"
     path.write_text(build_artifact_html(run_date, alerts, universe, news_map, snapshots, history, series, tracking,
-                                        breadth=breadth), encoding="utf-8")
+                                        breadth=breadth, chips=chips), encoding="utf-8")
     return str(path)
 
 
