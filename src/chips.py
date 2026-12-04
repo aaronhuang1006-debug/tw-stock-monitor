@@ -69,7 +69,7 @@ def _margin(date: str) -> dict[str, int] | None:
     return None
 
 
-def update_daily(conn, trading_days: list[str], max_fetch: int = 30) -> dict:
+def update_daily(conn, trading_days: list[str], max_fetch: int = 60) -> dict:
     """Fill chip_daily for the given trading days (newest first), at most max_fetch requests per run."""
     conn.executescript(SCHEMA)
     have = {d: (t, m) for d, t, m in conn.execute("SELECT date, t86, margin FROM chip_days")}
