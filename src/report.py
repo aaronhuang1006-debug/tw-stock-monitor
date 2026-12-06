@@ -561,6 +561,7 @@ function cardHtml(stock) {{
     ${{badgesHtml}}
     ${{stockChartHtml(stock)}}
     ${{chipHtml(stock)}}
+    ${{noteBox(stock.stock_id)}}
     <details class="more-stats"><summary>全部指標數值<span class="ms-peek">RSI ${{fmt(stock.rsi)}} · 量比 ${{fmt(stock.vol_ratio, 'x')}} · 週RSI ${{fmt(stock.wrsi)}}</span></summary><div class="mini-grid">${{grid}}</div></details>
     ${{newsHtml}}
     ${{stockHistoryHtml(stock)}}
@@ -1114,9 +1115,140 @@ LISTS_CSS = """
 .list-note[hidden] { display: none; }
 """
 
+NOTES_CSS = """
+.note-box { margin: 10px 0 0; border-top: 1px solid var(--line); padding-top: 10px; }
+.note-box label { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.note-box label small, .notes-view .nv-st { font-weight: 400; font-size: 11.5px; color: var(--ink-faint); }
+.note-box textarea, .notes-view textarea { width: 100%; box-sizing: border-box; min-height: 84px; resize: vertical; padding: 9px 11px;
+  border-radius: 8px; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink);
+  font-family: inherit; font-size: 14px; line-height: 1.6; }
+.note-box textarea:focus, .notes-view textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+.notes-view { margin: 0 0 20px; }
+.notes-view[hidden] { display: none; }
+.notes-view h3 { font-size: 15px; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.notes-view textarea.nv-general { min-height: 220px; }
+.nv-list { display: grid; gap: 8px; margin-top: 8px; }
+.nv-item { display: block; width: 100%; text-align: left; font-family: inherit; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--paper); cursor: pointer; color: var(--ink); }
+.nv-item:hover { border-color: var(--accent); }
+.nv-item .h { display: flex; gap: 8px; align-items: baseline; font-size: 13.5px; }
+.nv-item .h code { font-family: "IBM Plex Mono", monospace; color: var(--ink-faint); font-size: 12px; }
+.nv-item .h small { margin-left: auto; color: var(--ink-faint); font-size: 11.5px; }
+.nv-item .t { font-size: 13px; color: var(--ink-soft); margin-top: 4px; white-space: pre-wrap; line-height: 1.55;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.nv-empty { font-size: 13px; color: var(--ink-faint); }
+.tag-note { display: inline-block; font-size: 10.5px; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 1px;
+  background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+"""
+
+NOTES_HTML = """
+  <section id="notes-view" class="notes-view" hidden aria-label="我的筆記">
+    <h3>總筆記 <span id="nv-gst" class="nv-st" data-note-st></span></h3>
+    <textarea id="nv-general" class="nv-general" placeholder="大盤看法、操作計畫、檢討……隨手記。會自動儲存。"></textarea>
+    <h3 style="margin-top:18px">個股筆記 <span class="nv-st">點一則打開那檔股票</span></h3>
+    <div id="nv-list" class="nv-list"></div>
+  </section>
+"""
+
+NOTES_JS = r"""
+// 我的筆記: one general notepad plus a note per stock, kept in the artifact's database (owner-only),
+// falling back to this browser when the database isn't available.
+const NOTES = { general: "", stocks: {} };
+let noteRef = null, noteMode = "local", noteTimer = null;
+const NOTE_KEY = "tw-signal-notes";
+function notesFromLocal() {
+  try { const v = JSON.parse(localStorage.getItem(NOTE_KEY) || "{}"); NOTES.general = v.general || ""; NOTES.stocks = v.stocks || {}; } catch (e) {}
+}
+function noteStamp(iso) {
+  if (!iso) return "";
+  const d = new Date(iso); if (isNaN(d)) return "";
+  return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+function noteCount() { return Object.keys(NOTES.stocks).length; }
+function hasNote(sid) { return !!NOTES.stocks[sid]; }
+function setNoteStatus(text) {
+  document.querySelectorAll("[data-note-st]").forEach(el => { el.textContent = text; });
+}
+function saveNotes() {
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => {
+    const body = { general: NOTES.general, stocks: NOTES.stocks };
+    if (noteRef) {
+      noteRef.set(body).then(() => setNoteStatus("已儲存到帳號")).catch(() => { noteMode = "error"; setNoteStatus("沒有存成功,請稍後再試"); });
+    } else {
+      try { localStorage.setItem(NOTE_KEY, JSON.stringify(body)); setNoteStatus("已儲存在這個瀏覽器"); } catch (e) { setNoteStatus("沒有存成功"); }
+    }
+  }, 700);
+}
+function noteBox(sid) {
+  const n = NOTES.stocks[sid];
+  return `<div class="note-box"><label for="note-${sid}">我的筆記 <small data-note-st>${n ? "上次編輯 " + noteStamp(n.at) : "自動儲存"}</small></label>` +
+    `<textarea id="note-${sid}" data-note-sid="${sid}" placeholder="為什麼買/關注、停損點、等什麼訊號……">${esc(n ? n.t : "")}</textarea></div>`;
+}
+function renderNotesView() {
+  const view = document.getElementById("notes-view");
+  const show = activeScope === "notes" && !searchQuery.trim();
+  view.hidden = !show;
+  if (!show) return;
+  const g = document.getElementById("nv-general");
+  if (document.activeElement !== g) g.value = NOTES.general;
+  document.getElementById("nv-gst").textContent = noteMode === "db" ? "存在你的帳號,換裝置也看得到" : noteMode === "error" ? "沒有存成功" : "只存在這個瀏覽器";
+  const items = Object.entries(NOTES.stocks).sort((a, b) => (b[1].at || "").localeCompare(a[1].at || ""));
+  const list = document.getElementById("nv-list");
+  list.innerHTML = items.length ? items.map(([sid, n]) => {
+    const st = STOCK_BY_ID[sid];
+    return `<button type="button" class="nv-item" data-sid="${sid}"><div class="h"><code>${sid}</code><b>${esc(st ? st.name : sid)}</b>${mineTags(sid)}<small>${noteStamp(n.at)}</small></div><div class="t">${esc(n.t)}</div></button>`;
+  }).join("") : '<p class="nv-empty">還沒有個股筆記。打開任何一檔股票,在卡片下方的「我的筆記」寫就會出現在這裡。</p>';
+  list.querySelectorAll(".nv-item").forEach(b => b.addEventListener("click", () => openStock(b.dataset.sid)));
+}
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.matches && t.matches("textarea[data-note-sid]")) {
+    const sid = t.dataset.noteSid, v = t.value;
+    if (v.trim()) NOTES.stocks[sid] = { t: v, at: new Date().toISOString() }; else delete NOTES.stocks[sid];
+    setNoteStatus("儲存中…"); saveNotes();
+  } else if (t.id === "nv-general") {
+    NOTES.general = t.value; setNoteStatus("儲存中…"); document.getElementById("nv-gst").textContent = "儲存中…"; saveNotes();
+  }
+});
+function notesChanged() {
+  // never rebuild what is being typed into: refresh the other note fields and the counts only
+  document.querySelectorAll("textarea[data-note-sid]").forEach(t => {
+    if (t !== document.activeElement) { const n = NOTES.stocks[t.dataset.noteSid]; t.value = n ? n.t : ""; }
+  });
+  renderFilters();
+  const a = document.activeElement;
+  if (activeScope === "notes" && !(a && a.closest && a.closest("#notes-view textarea"))) renderNotesView();
+}
+notesFromLocal();
+(async () => {
+  const db = window.claude && window.claude.use ? await window.claude.use("db").catch(() => null) : null;
+  if (!db) return;
+  const ref = db.doc("notes/main");
+  let first = true;
+  const timer = setTimeout(() => { if (first) { noteMode = "local"; notesChanged(); } }, 10000);
+  ref.onSnapshot(snap => {
+    clearTimeout(timer);
+    const v = snap.exists ? (snap.data() || {}) : {};
+    if (first && !snap.exists && (NOTES.general || noteCount())) {
+      noteRef = ref; noteMode = "db"; first = false; saveNotes(); notesChanged(); return;  // move this browser's notes to the account once
+    }
+    first = false; noteRef = ref; noteMode = "db";
+    if (document.activeElement && document.activeElement.id === "nv-general") { /* keep what is being typed */ }
+    else NOTES.general = typeof v.general === "string" ? v.general : "";
+    const incoming = v.stocks && typeof v.stocks === "object" ? v.stocks : {};
+    const typing = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.noteSid : null;
+    if (typing && NOTES.stocks[typing]) incoming[typing] = NOTES.stocks[typing];
+    NOTES.stocks = incoming;
+    notesChanged();
+  }, () => { clearTimeout(timer); noteRef = null; noteMode = "local"; notesChanged(); });
+})();
+"""
+
+
 LISTS_JS = """
 const LISTS = { hold: [], watch: [] };
-const LIST_LABEL = { hold: "我的持股", watch: "我的關注" };
+const LIST_LABEL = { hold: "我的持股", watch: "我的關注", notes: "我的筆記" };
 let listRef = null, listMode = "local";
 function listsFromLocal() {
   try { const v = JSON.parse(localStorage.getItem("tw-signal-lists") || "{}"); LISTS.hold = v.hold || []; LISTS.watch = v.watch || []; } catch (e) {}
@@ -1137,11 +1269,12 @@ function listToggles(sid) {
   ).join("") + "</span>";
 }
 function mineTags(sid) {
-  return (inList("hold", sid) ? '<span class="tag-mine">持股</span>' : "") + (inList("watch", sid) ? '<span class="tag-mine">關注</span>' : "");
+  return (inList("hold", sid) ? '<span class="tag-mine">持股</span>' : "") + (inList("watch", sid) ? '<span class="tag-mine">關注</span>' : "")
+    + (typeof hasNote === "function" && hasNote(sid) ? '<span class="tag-note">筆記</span>' : "");
 }
 function listNote() {
   const el = document.getElementById("list-note");
-  const showing = !searchQuery.trim() && activeScope !== "all";
+  const showing = !searchQuery.trim() && (activeScope === "hold" || activeScope === "watch");
   el.hidden = !showing;
   if (!showing) return;
   const where = listMode === "db" ? "清單存在你的帳號,換裝置也看得到。"
@@ -1395,6 +1528,7 @@ def build_artifact_html(run_date: str, alerts: list[dict], universe: list[dict],
     guide_html = _us_guide(Path(__file__).resolve().parent.parent / "backtest" / "results_us" / "results.json", n_eval) if us else GUIDE_HTML
     wx_html = WEEKLY_CROSS_HTML.replace(WX_TW_NOTE, "") if us else WEEKLY_CROSS_HTML
     lists_js = LISTS_JS.replace("tw-signal-lists", f"{m['key']}-signal-lists")
+    notes_js = NOTES_JS.replace("tw-signal-notes", f"{m['key']}-signal-notes")
     rsi_note = {k: v.split(";")[0] for k, v in RSI_NOTE.items()} if us else RSI_NOTE
     thermo_note = "美股版的超賣比例門檻沿用台股的分級,尚未用美股資料驗證" if us else None
     narrative = build_market_narrative(alerts, universe, n_eval)
@@ -1510,6 +1644,7 @@ footer {{ margin-top: 28px; font-size: 12px; color: var(--ink-faint); border-top
 {NAV_CSS}
 {GUIDE_CSS}
 {LISTS_CSS}
+{NOTES_CSS}
 {TRACK_CSS}
 {SUMMARY_CSS}
 {BREADTH_CSS}
@@ -1540,6 +1675,7 @@ footer {{ margin-top: 28px; font-size: 12px; color: var(--ink-faint); border-top
   <div id="scopes" class="scopes" role="tablist" aria-label="範圍"></div>
   <div id="filters" class="filters"></div>
   <p id="list-note" class="list-note" hidden></p>
+{NOTES_HTML}
   <div id="table-wrap" class="table-wrap">
     <table>
       <thead><tr><th>代號</th><th>名稱</th><th>產業</th><th>觸發訊號 <span class="th-hint">點任一列看個股</span></th></tr></thead>
@@ -1594,9 +1730,10 @@ function badgeStyle(cat) {{
 let activeScope = "all";
 let activeFilter = "all";
 let searchQuery = "";
-const SCOPES = [["all", "全部"], ["hold", "我的持股"], ["watch", "我的關注"]];
+const SCOPES = [["all", "全部"], ["hold", "我的持股"], ["watch", "我的關注"], ["notes", "我的筆記"]];
 
 function scopeBase() {{
+  if (activeScope === "notes") return STOCKS.filter(s => hasNote(s.stock_id));
   return activeScope === "all" ? STOCKS : STOCKS.filter(s => inList(activeScope, s.stock_id));
 }}
 
@@ -1609,12 +1746,13 @@ function renderFilters() {{
   SCOPES.forEach(([key, label]) => {{
     const btn = document.createElement("button"); btn.type = "button"; btn.setAttribute("role", "tab");
     btn.setAttribute("aria-selected", key === activeScope ? "true" : "false");
-    const n = key === "all" ? STOCKS.filter(isCore).length : LISTS[key].length;
+    const n = key === "all" ? STOCKS.filter(isCore).length : key === "notes" ? noteCount() : LISTS[key].length;
     btn.innerHTML = `${{label}}<span class="n">${{n}}</span>`;
     btn.className = key === activeScope ? "active" : "";
     btn.addEventListener("click", () => {{ navTo({{ q: "", s: key, f: "all" }}); }});
     tabs.appendChild(btn);
   }});
+  if (activeScope === "notes") {{ el.style.display = "none"; return; }}
   const base = scopeBase();
   const counts = {{ all: activeScope === "all" ? base.filter(isCore).length : base.length }};
   Object.keys(CATS).forEach(k => {{ counts[k] = base.filter(a => a.signals.length && stockCats(a).has(k)).length; }});
@@ -1652,9 +1790,14 @@ function render() {{
   if (cpBox) {{ if (searching) cpBox.hidden = true; else renderChipsPanel(); }}
   renderNav();
   listNote();
+  renderNotesView();
   const emptyMsg = document.getElementById("empty-msg");
   const tableWrap = document.getElementById("table-wrap");
   const cardsWrap = document.getElementById("cards");
+  if (activeScope === "notes" && !searching) {{
+    emptyMsg.style.display = "none"; tableWrap.style.display = "none"; cardsWrap.style.display = "none";
+    return;
+  }}
 
   if (!visible.length) {{
     emptyMsg.style.display = "block";
@@ -1671,7 +1814,8 @@ function render() {{
   cardsWrap.style.display = searching ? "flex" : "none";
 
   if (searching) {{
-    cardsWrap.innerHTML = visible.map(cardHtml).join("");
+    const typing = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.noteSid;
+    if (!(typing && cardsWrap.contains(document.activeElement))) cardsWrap.innerHTML = visible.map(cardHtml).join("");
     return;
   }}
 
@@ -1700,6 +1844,7 @@ document.getElementById("search-clear").addEventListener("click", () => {{
 }});
 {NAV_JS}
 {lists_js}
+{notes_js}
 renderTrend();
 renderWeeklyCross();
 render();
