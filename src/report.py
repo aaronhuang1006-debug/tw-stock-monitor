@@ -1117,131 +1117,257 @@ LISTS_CSS = """
 
 NOTES_CSS = """
 .note-box { margin: 10px 0 0; border-top: 1px solid var(--line); padding-top: 10px; }
-.note-box label { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
-.note-box label small, .notes-view .nv-st { font-weight: 400; font-size: 11.5px; color: var(--ink-faint); }
-.note-box textarea, .notes-view textarea { width: 100%; box-sizing: border-box; min-height: 84px; resize: vertical; padding: 9px 11px;
-  border-radius: 8px; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink);
-  font-family: inherit; font-size: 14px; line-height: 1.6; }
-.note-box textarea:focus, .notes-view textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+.note-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.note-head b { font-size: 13px; color: var(--ink); }
+.note-head .note-st { font-size: 11.5px; color: var(--ink-faint); }
+.note-add { margin-left: auto; font-family: inherit; font-size: 12.5px; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+  border: 1px dashed var(--accent); background: var(--paper); color: var(--accent); }
+.note-add:hover { background: var(--accent-soft); }
+.note-list { display: grid; gap: 8px; }
+.note-entry { border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: var(--paper); }
+.note-entry .ne-top { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-size: 12.5px; }
+.note-entry .ne-date { font-family: "IBM Plex Mono", monospace; font-weight: 600; color: var(--ink); }
+.note-entry .ne-stock { font-family: inherit; font-size: 12.5px; border: 0; background: var(--accent-soft); color: var(--accent);
+  border-radius: 4px; padding: 1px 7px; cursor: pointer; }
+.note-entry .ne-gen { font-size: 11.5px; padding: 1px 7px; border-radius: 4px; background: var(--bg); color: var(--ink-soft); }
+.note-entry .ne-px { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--ink-faint); }
+.note-entry .ne-px .up { color: var(--rise); } .note-entry .ne-px .dn { color: var(--fall); }
+.note-entry .ne-acts { margin-left: auto; display: flex; gap: 4px; }
+.note-entry .ne-acts button { font-family: inherit; font-size: 12px; border: 0; background: none; color: var(--ink-faint); cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+.note-entry .ne-acts button:hover { background: var(--bg); color: var(--ink); }
+.note-entry .ne-acts button.danger { color: var(--rise); font-weight: 600; }
+.note-entry .ne-text { margin-top: 5px; font-size: 13.5px; color: var(--ink); white-space: pre-wrap; line-height: 1.6; overflow-wrap: anywhere; }
+.note-edit { border: 1px solid var(--accent); border-radius: 10px; padding: 10px; background: var(--paper); display: grid; gap: 8px; }
+.note-edit .ed-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-soft); }
+.note-edit input[type=date] { font-family: "IBM Plex Mono", monospace; font-size: 13px; padding: 5px 8px; border-radius: 6px;
+  border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); }
+.note-edit textarea { width: 100%; box-sizing: border-box; min-height: 90px; resize: vertical; padding: 9px 11px; border-radius: 8px;
+  border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-family: inherit; font-size: 14px; line-height: 1.6; }
+.note-edit textarea:focus, .note-edit input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+.note-edit .ed-btns { display: flex; gap: 8px; justify-content: flex-end; }
+.note-edit .ed-btns button { font-family: inherit; font-size: 13px; padding: 6px 14px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink-soft); }
+.note-edit .ed-btns button.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.note-empty { font-size: 13px; color: var(--ink-faint); margin: 0; }
 .notes-view { margin: 0 0 20px; }
 .notes-view[hidden] { display: none; }
-.notes-view h3 { font-size: 15px; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.notes-view textarea.nv-general { min-height: 220px; }
-.nv-list { display: grid; gap: 8px; margin-top: 8px; }
-.nv-item { display: block; width: 100%; text-align: left; font-family: inherit; padding: 10px 12px; border-radius: 10px;
-  border: 1px solid var(--line); background: var(--paper); cursor: pointer; color: var(--ink); }
-.nv-item:hover { border-color: var(--accent); }
-.nv-item .h { display: flex; gap: 8px; align-items: baseline; font-size: 13.5px; }
-.nv-item .h code { font-family: "IBM Plex Mono", monospace; color: var(--ink-faint); font-size: 12px; }
-.nv-item .h small { margin-left: auto; color: var(--ink-faint); font-size: 11.5px; }
-.nv-item .t { font-size: 13px; color: var(--ink-soft); margin-top: 4px; white-space: pre-wrap; line-height: 1.55;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.nv-empty { font-size: 13px; color: var(--ink-faint); }
+.nv-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.nv-bar select { font-family: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line-strong);
+  background: var(--paper); color: var(--ink); max-width: 60vw; }
+.nv-bar .note-add { margin-left: 0; }
+.nv-bar .note-st { margin-left: auto; font-size: 11.5px; color: var(--ink-faint); }
+.nv-day { font-size: 12px; font-weight: 600; color: var(--ink-soft); margin: 14px 0 6px; font-family: "IBM Plex Mono", monospace; }
+.nv-day:first-child { margin-top: 0; }
 .tag-note { display: inline-block; font-size: 10.5px; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 1px;
   background: var(--warn-soft); color: var(--warn); font-weight: 600; }
 """
 
 NOTES_HTML = """
   <section id="notes-view" class="notes-view" hidden aria-label="我的筆記">
-    <h3>總筆記 <span id="nv-gst" class="nv-st" data-note-st></span></h3>
-    <textarea id="nv-general" class="nv-general" placeholder="大盤看法、操作計畫、檢討……隨手記。會自動儲存。"></textarea>
-    <h3 style="margin-top:18px">個股筆記 <span class="nv-st">點一則打開那檔股票</span></h3>
-    <div id="nv-list" class="nv-list"></div>
+    <div class="nv-bar">
+      <button type="button" class="note-add" data-act="note-new" data-sid="">+ 新增總筆記</button>
+      <select id="nv-filter" aria-label="篩選筆記"></select>
+      <span class="note-st" data-note-st></span>
+    </div>
+    <div id="nv-body" data-note-box="__view"></div>
   </section>
 """
 
 NOTES_JS = r"""
-// 我的筆記: one general notepad plus a note per stock, kept in the artifact's database (owner-only),
-// falling back to this browser when the database isn't available.
-const NOTES = { general: "", stocks: {} };
-let noteRef = null, noteMode = "local", noteTimer = null;
+// 我的筆記: a dated journal. Each entry: date, stock (or none = 總筆記), text, and the close when it was
+// written, so later you can see where the price went. Kept in the artifact's database (owner-only),
+// in this browser when the database isn't available.
+const NOTES = { entries: [] };
+let noteRef = null, noteMode = "local", NV_FILTER = "";
+let EDIT = null;          // { id|null, sid, d, t } while an editor is open
+let PENDING_DEL = null;   // entry id waiting for a second click
 const NOTE_KEY = "tw-signal-notes";
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function migrate(v) {
+  // older format: { general: "...", stocks: { sid: { t, at } } } -> entries
+  if (Array.isArray(v.entries)) return v.entries.filter(e => e && e.id && typeof e.t === "string");
+  const out = [];
+  const day = iso => (iso || "").slice(0, 10) || todayStr();
+  if (typeof v.general === "string" && v.general.trim()) out.push({ id: newId(), d: todayStr(), sid: null, t: v.general, at: new Date().toISOString() });
+  Object.entries(v.stocks || {}).forEach(([sid, n]) => {
+    if (n && typeof n.t === "string" && n.t.trim()) out.push({ id: newId(), d: day(n.at), sid, t: n.t, at: n.at || new Date().toISOString() });
+  });
+  return out;
+}
 function notesFromLocal() {
-  try { const v = JSON.parse(localStorage.getItem(NOTE_KEY) || "{}"); NOTES.general = v.general || ""; NOTES.stocks = v.stocks || {}; } catch (e) {}
+  try { NOTES.entries = migrate(JSON.parse(localStorage.getItem(NOTE_KEY) || "{}")); } catch (e) {}
 }
-function noteStamp(iso) {
-  if (!iso) return "";
-  const d = new Date(iso); if (isNaN(d)) return "";
-  return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+function sortEntries(list) {
+  return list.slice().sort((a, b) => (b.d || "").localeCompare(a.d || "") || (b.at || "").localeCompare(a.at || ""));
 }
-function noteCount() { return Object.keys(NOTES.stocks).length; }
-function hasNote(sid) { return !!NOTES.stocks[sid]; }
-function setNoteStatus(text) {
-  document.querySelectorAll("[data-note-st]").forEach(el => { el.textContent = text; });
-}
+function noteCount() { return NOTES.entries.length; }
+function hasNote(sid) { return NOTES.entries.some(e => e.sid === sid); }
+function setNoteStatus(text) { document.querySelectorAll("[data-note-st]").forEach(el => { el.textContent = text; }); }
+function modeText() { return noteMode === "db" ? "存在你的帳號,換裝置也看得到" : noteMode === "error" ? "沒有存成功,請稍後再試" : "只存在這個瀏覽器"; }
 function saveNotes() {
-  clearTimeout(noteTimer);
-  noteTimer = setTimeout(() => {
-    const body = { general: NOTES.general, stocks: NOTES.stocks };
-    if (noteRef) {
-      noteRef.set(body).then(() => setNoteStatus("已儲存到帳號")).catch(() => { noteMode = "error"; setNoteStatus("沒有存成功,請稍後再試"); });
-    } else {
-      try { localStorage.setItem(NOTE_KEY, JSON.stringify(body)); setNoteStatus("已儲存在這個瀏覽器"); } catch (e) { setNoteStatus("沒有存成功"); }
-    }
-  }, 700);
+  const body = { v: 2, entries: NOTES.entries };
+  setNoteStatus("儲存中…");
+  if (noteRef) {
+    noteRef.set(body).then(() => setNoteStatus("已儲存到帳號")).catch(() => { noteMode = "error"; setNoteStatus("沒有存成功,請稍後再試"); });
+  } else {
+    try { localStorage.setItem(NOTE_KEY, JSON.stringify(body)); setNoteStatus("已儲存在這個瀏覽器"); } catch (e) { setNoteStatus("沒有存成功"); }
+  }
 }
-function noteBox(sid) {
-  const n = NOTES.stocks[sid];
-  return `<div class="note-box"><label for="note-${sid}">我的筆記 <small data-note-st>${n ? "上次編輯 " + noteStamp(n.at) : "自動儲存"}</small></label>` +
-    `<textarea id="note-${sid}" data-note-sid="${sid}" placeholder="為什麼買/關注、停損點、等什麼訊號……">${esc(n ? n.t : "")}</textarea></div>`;
+function fmtPx(x) { return x === null || x === undefined ? "" : Number(x).toLocaleString(undefined, { maximumFractionDigits: 2 }); }
+function pxLine(e) {
+  if (!e.sid || e.px === undefined || e.px === null) return "";
+  const st = STOCK_BY_ID[e.sid];
+  const now = st && typeof st.close === "number" ? st.close : null;
+  let tail = "";
+  if (now !== null && e.pd !== RUN_DATE && e.px) {
+    const ch = (now / e.px - 1) * 100;
+    tail = ` → 現在 ${fmtPx(now)} <span class="${ch > 0 ? "up" : ch < 0 ? "dn" : ""}">(${ch > 0 ? "+" : ""}${ch.toFixed(1)}%)</span>`;
+  }
+  const when = e.pd ? `(${e.pd.slice(5).replace("-", "/")})` : "";
+  return `<span class="ne-px">記錄時收盤 ${fmtPx(e.px)}${when}${tail}</span>`;
+}
+function editorHtml() {
+  const label = EDIT.sid ? `${esc(EDIT.sid)} ${esc((STOCK_BY_ID[EDIT.sid] || {}).name || "")}` : "總筆記";
+  return `<div class="note-edit"><div class="ed-row">日期 <input type="date" data-ed="d" value="${esc(EDIT.d)}"> <span>${label}</span></div>` +
+    `<textarea data-ed="t" placeholder="${EDIT.sid ? "為什麼買/關注、停損點、在等什麼訊號……" : "大盤看法、操作計畫、檢討……"}">${esc(EDIT.t)}</textarea>` +
+    `<div class="ed-btns"><button type="button" data-act="note-cancel">取消</button><button type="button" class="primary" data-act="note-save">儲存</button></div></div>`;
+}
+function entryHtml(e, showStock) {
+  if (EDIT && EDIT.id === e.id) return editorHtml();
+  const st = e.sid ? STOCK_BY_ID[e.sid] : null;
+  const who = e.sid
+    ? (showStock ? `<button type="button" class="ne-stock" data-act="note-open" data-sid="${esc(e.sid)}">${esc(e.sid)} ${esc(st ? st.name : "")}</button>` : "")
+    : '<span class="ne-gen">總筆記</span>';
+  const del = PENDING_DEL === e.id
+    ? `<button type="button" class="danger" data-act="note-del" data-id="${e.id}">確定刪除</button><button type="button" data-act="note-undel">不刪</button>`
+    : `<button type="button" data-act="note-edit" data-id="${e.id}">編輯</button><button type="button" data-act="note-del" data-id="${e.id}">刪除</button>`;
+  return `<div class="note-entry"><div class="ne-top">${showStock ? "" : `<span class="ne-date">${esc(e.d)}</span>`}${who}${pxLine(e)}<span class="ne-acts">${del}</span></div>` +
+    `<div class="ne-text">${esc(e.t)}</div></div>`;
+}
+function stockNotesInner(sid) {
+  const list = sortEntries(NOTES.entries.filter(e => e.sid === sid));
+  const head = `<div class="note-head"><b>我的筆記</b><span class="note-st" data-note-st>${list.length ? list.length + " 則" : ""}</span>` +
+    `<button type="button" class="note-add" data-act="note-new" data-sid="${esc(sid)}">+ 新增一則</button></div>`;
+  const editingNew = EDIT && !EDIT.id && EDIT.sid === sid;
+  const body = (editingNew ? editorHtml() : "") +
+    (list.length ? list.map(e => entryHtml(e, false)).join("") : editingNew ? "" : '<p class="note-empty">還沒有筆記。按「+ 新增一則」,會自動記下今天的日期和收盤價。</p>');
+  return head + `<div class="note-list">${body}</div>`;
+}
+function noteBox(sid) { return `<div class="note-box" data-note-box="${esc(sid)}">${stockNotesInner(sid)}</div>`; }
+function notesViewInner() {
+  let list = NOTES.entries;
+  if (NV_FILTER === "general") list = list.filter(e => !e.sid);
+  else if (NV_FILTER) list = list.filter(e => e.sid === NV_FILTER);
+  list = sortEntries(list);
+  const editingNew = EDIT && !EDIT.id && EDIT.sid === null;
+  if (!list.length && !editingNew) return '<p class="note-empty">還沒有筆記。按「+ 新增總筆記」寫大盤看法;個股筆記在每檔股票卡片下方新增,也會出現在這裡。</p>';
+  let html = editingNew ? `<div class="note-list">${editorHtml()}</div>` : "", day = null;
+  list.forEach(e => {
+    if (e.d !== day) { if (day !== null) html += "</div>"; day = e.d; html += `<div class="nv-day">${esc(day)}</div><div class="note-list">`; }
+    html += entryHtml(e, true);
+  });
+  return html + (day !== null ? "</div>" : "");
+}
+function renderNotesFilter() {
+  const sel = document.getElementById("nv-filter");
+  const sids = [...new Set(NOTES.entries.filter(e => e.sid).map(e => e.sid))].sort();
+  if (NV_FILTER && NV_FILTER !== "general" && !sids.includes(NV_FILTER)) NV_FILTER = "";
+  const opts = [["", `全部(${NOTES.entries.length})`], ["general", `總筆記(${NOTES.entries.filter(e => !e.sid).length})`]]
+    .concat(sids.map(sid => [sid, `${sid} ${(STOCK_BY_ID[sid] || {}).name || ""}(${NOTES.entries.filter(e => e.sid === sid).length})`]));
+  sel.innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}"${v === NV_FILTER ? " selected" : ""}>${esc(l)}</option>`).join("");
 }
 function renderNotesView() {
   const view = document.getElementById("notes-view");
   const show = activeScope === "notes" && !searchQuery.trim();
   view.hidden = !show;
   if (!show) return;
-  const g = document.getElementById("nv-general");
-  if (document.activeElement !== g) g.value = NOTES.general;
-  document.getElementById("nv-gst").textContent = noteMode === "db" ? "存在你的帳號,換裝置也看得到" : noteMode === "error" ? "沒有存成功" : "只存在這個瀏覽器";
-  const items = Object.entries(NOTES.stocks).sort((a, b) => (b[1].at || "").localeCompare(a[1].at || ""));
-  const list = document.getElementById("nv-list");
-  list.innerHTML = items.length ? items.map(([sid, n]) => {
-    const st = STOCK_BY_ID[sid];
-    return `<button type="button" class="nv-item" data-sid="${sid}"><div class="h"><code>${sid}</code><b>${esc(st ? st.name : sid)}</b>${mineTags(sid)}<small>${noteStamp(n.at)}</small></div><div class="t">${esc(n.t)}</div></button>`;
-  }).join("") : '<p class="nv-empty">還沒有個股筆記。打開任何一檔股票,在卡片下方的「我的筆記」寫就會出現在這裡。</p>';
-  list.querySelectorAll(".nv-item").forEach(b => b.addEventListener("click", () => openStock(b.dataset.sid)));
+  renderNotesFilter();
+  document.getElementById("nv-body").innerHTML = notesViewInner();
+  view.querySelector("[data-note-st]").textContent = modeText();
+}
+function editorFocused(box) {
+  const a = document.activeElement;
+  return a && box.contains(a) && a.matches && a.matches("[data-ed]");
+}
+function refreshNotes(force) {
+  // rebuild every note area, except one whose editor is being typed in (unless forced)
+  document.querySelectorAll("[data-note-box]").forEach(box => {
+    if (!force && editorFocused(box)) return;
+    const key = box.dataset.noteBox;
+    if (key === "__view") renderNotesView(); else box.innerHTML = stockNotesInner(key);
+  });
+  renderFilters();
+  const ta = document.querySelector('.note-edit textarea[data-ed="t"]');
+  if (force && ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
 }
 document.addEventListener("input", (e) => {
   const t = e.target;
-  if (t.matches && t.matches("textarea[data-note-sid]")) {
-    const sid = t.dataset.noteSid, v = t.value;
-    if (v.trim()) NOTES.stocks[sid] = { t: v, at: new Date().toISOString() }; else delete NOTES.stocks[sid];
-    setNoteStatus("儲存中…"); saveNotes();
-  } else if (t.id === "nv-general") {
-    NOTES.general = t.value; setNoteStatus("儲存中…"); document.getElementById("nv-gst").textContent = "儲存中…"; saveNotes();
-  }
+  if (EDIT && t.matches && t.matches("[data-ed]")) EDIT[t.dataset.ed] = t.value;
 });
-function notesChanged() {
-  // never rebuild what is being typed into: refresh the other note fields and the counts only
-  document.querySelectorAll("textarea[data-note-sid]").forEach(t => {
-    if (t !== document.activeElement) { const n = NOTES.stocks[t.dataset.noteSid]; t.value = n ? n.t : ""; }
-  });
-  renderFilters();
-  const a = document.activeElement;
-  if (activeScope === "notes" && !(a && a.closest && a.closest("#notes-view textarea"))) renderNotesView();
-}
+document.addEventListener("change", (e) => {
+  if (e.target.id === "nv-filter") { NV_FILTER = e.target.value; renderNotesView(); }
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const act = b.dataset.act;
+  if (!act.startsWith("note-")) return;
+  e.stopPropagation();
+  if (act === "note-new") {
+    EDIT = { id: null, sid: b.dataset.sid || null, d: todayStr(), t: "" }; PENDING_DEL = null; refreshNotes(true);
+  } else if (act === "note-edit") {
+    const en = NOTES.entries.find(x => x.id === b.dataset.id); if (!en) return;
+    EDIT = { id: en.id, sid: en.sid, d: en.d, t: en.t }; PENDING_DEL = null; refreshNotes(true);
+  } else if (act === "note-cancel") {
+    EDIT = null; refreshNotes(true);
+  } else if (act === "note-save") {
+    if (!EDIT) return;
+    const text = (EDIT.t || "").trim(), d = /^\d{4}-\d{2}-\d{2}$/.test(EDIT.d || "") ? EDIT.d : todayStr();
+    if (!text) { EDIT = null; refreshNotes(true); return; }
+    if (EDIT.id) {
+      const en = NOTES.entries.find(x => x.id === EDIT.id);
+      if (en) { en.t = EDIT.t; en.d = d; en.at = new Date().toISOString(); }
+    } else {
+      const st = EDIT.sid ? STOCK_BY_ID[EDIT.sid] : null;
+      const en = { id: newId(), d, sid: EDIT.sid, t: EDIT.t, at: new Date().toISOString() };
+      if (st && typeof st.close === "number") { en.px = st.close; en.pd = RUN_DATE; }
+      NOTES.entries.push(en);
+    }
+    EDIT = null; saveNotes(); refreshNotes(true);
+  } else if (act === "note-del") {
+    if (PENDING_DEL === b.dataset.id) {
+      NOTES.entries = NOTES.entries.filter(x => x.id !== b.dataset.id); PENDING_DEL = null; saveNotes();
+    } else PENDING_DEL = b.dataset.id;
+    refreshNotes(true);
+  } else if (act === "note-undel") {
+    PENDING_DEL = null; refreshNotes(true);
+  } else if (act === "note-open") {
+    openStock(b.dataset.sid);
+  }
+}, true);
 notesFromLocal();
 (async () => {
   const db = window.claude && window.claude.use ? await window.claude.use("db").catch(() => null) : null;
-  if (!db) return;
+  if (!db) { setNoteStatus(modeText()); return; }
   const ref = db.doc("notes/main");
   let first = true;
-  const timer = setTimeout(() => { if (first) { noteMode = "local"; notesChanged(); } }, 10000);
+  const timer = setTimeout(() => { if (first) { noteMode = "local"; refreshNotes(); } }, 10000);
   ref.onSnapshot(snap => {
     clearTimeout(timer);
     const v = snap.exists ? (snap.data() || {}) : {};
-    if (first && !snap.exists && (NOTES.general || noteCount())) {
-      noteRef = ref; noteMode = "db"; first = false; saveNotes(); notesChanged(); return;  // move this browser's notes to the account once
-    }
-    first = false; noteRef = ref; noteMode = "db";
-    if (document.activeElement && document.activeElement.id === "nv-general") { /* keep what is being typed */ }
-    else NOTES.general = typeof v.general === "string" ? v.general : "";
-    const incoming = v.stocks && typeof v.stocks === "object" ? v.stocks : {};
-    const typing = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.noteSid : null;
-    if (typing && NOTES.stocks[typing]) incoming[typing] = NOTES.stocks[typing];
-    NOTES.stocks = incoming;
-    notesChanged();
-  }, () => { clearTimeout(timer); noteRef = null; noteMode = "local"; notesChanged(); });
+    noteRef = ref; noteMode = "db";
+    if (first && !snap.exists && NOTES.entries.length) { first = false; saveNotes(); refreshNotes(); return; }  // carry this browser's notes over once
+    const wasOld = snap.exists && !Array.isArray(v.entries);
+    first = false;
+    NOTES.entries = migrate(v);
+    if (wasOld && NOTES.entries.length) saveNotes();  // store the migrated journal once
+    refreshNotes();
+  }, () => { clearTimeout(timer); noteRef = null; noteMode = "local"; refreshNotes(); });
 })();
 """
 
@@ -1704,6 +1830,7 @@ footer {{ margin-top: 28px; font-size: 12px; color: var(--ink-faint); border-top
 const STOCKS = {json.dumps(payload, ensure_ascii=False)};
 const CHIPS = {json.dumps(chips, ensure_ascii=False, separators=(",", ":")) if chips else "null"};
 const STOCK_BY_ID = Object.fromEntries(STOCKS.map(s => [s.stock_id, s]));
+const RUN_DATE = {json.dumps(run_date)};
 const CATS = {json.dumps(ARTIFACT_CATEGORIES, ensure_ascii=False)};
 const HIST = {hist_json};
 const SER = {series_json};
@@ -1814,7 +1941,7 @@ function render() {{
   cardsWrap.style.display = searching ? "flex" : "none";
 
   if (searching) {{
-    const typing = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.noteSid;
+    const typing = document.activeElement && document.activeElement.matches && document.activeElement.matches("[data-ed]");
     if (!(typing && cardsWrap.contains(document.activeElement))) cardsWrap.innerHTML = visible.map(cardHtml).join("");
     return;
   }}
