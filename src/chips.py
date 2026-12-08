@@ -238,7 +238,7 @@ def summarize(conn, stock_ids: list[str], end_date: str, weekly_path: Path) -> d
     w_now = weekly["weeks"][weeks[-1]] if weeks else {}
     w_prev = weekly["weeks"][weeks[-2]] if len(weeks) > 1 else {}
     days = sorted(df["date"].unique())
-    out = {"date": end_date, "days": len(days), "week": weeks[-1] if weeks else None,
+    out = {"date": end_date, "days": len(days), "hd": days[-20:], "week": weeks[-1] if weeks else None,
            "week_prev": weeks[-2] if len(weeks) > 1 else None, "s": {}}
     if not days:
         return out
@@ -251,11 +251,16 @@ def summarize(conn, stock_ids: list[str], end_date: str, weekly_path: Path) -> d
         rec = {}
         for n, keep in ((5, last5), (20, last20)):
             sub = g[g["date"].isin(keep)]
-            for key, col in (("f", "foreign_net"), ("t", "trust_net")):
+            sub = sub.assign(all_net=sub[["foreign_net", "trust_net", "dealer_net"]].fillna(0).sum(axis=1))
+            for key, col in (("f", "foreign_net"), ("t", "trust_net"), ("d", "dealer_net"), ("a", "all_net")):
                 tot = int(sub[col].fillna(0).sum())
                 rec[f"{key}{n}"] = round(tot / 1000)  # 張
                 if shares:
                     rec[f"{key}{n}p"] = round(tot / shares * 100, 3)  # % of shares in custody
+        # daily net buying (張) for the chart: foreign, trust, dealer on each of the last 20 days
+        hist = g[g["date"].isin(last20)].set_index("date")
+        rec["h"] = [[round(float(hist.at[d, c]) / 1000) if d in hist.index and pd.notna(hist.at[d, c]) else None
+                     for c in ("foreign_net", "trust_net", "dealer_net")] for d in days[-20:]]
         mb = g.dropna(subset=["margin_balance"])
         if len(mb) >= 2:
             cur = int(mb["margin_balance"].iloc[-1])

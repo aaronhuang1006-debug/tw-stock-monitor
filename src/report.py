@@ -979,8 +979,18 @@ CHIPS_CSS = """
 .mk-tile .v { font-family: "IBM Plex Mono", monospace; font-size: 18px; color: var(--ink); }
 .mk-tile .d { font-size: 11.5px; color: var(--ink-faint); }
 .mk-tile .up { color: var(--rise); } .mk-tile .dn { color: var(--fall); }
-.mk-chart svg { display: block; width: 100%; height: 90px; }
+.mk-chart svg { display: block; width: 100%; height: 110px; }
 .mk-chart .cap { font-size: 11.5px; color: var(--ink-faint); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.ch-wrap { margin-top: 8px; }
+.ch-toggle { font-family: inherit; font-size: 12.5px; padding: 5px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--paper); color: var(--accent); }
+.ch-toggle:hover { background: var(--accent-soft); }
+.ch-tabs { display: inline-flex; gap: 4px; margin-left: 8px; flex-wrap: wrap; vertical-align: middle; }
+.ch-series { font-family: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink-soft); }
+.ch-series.active { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.ch-wrap .mk-chart { margin-top: 8px; }
+.ch-wrap .cap b.up { color: var(--rise); } .ch-wrap .cap b.dn { color: var(--fall); }
 .cp-note { font-size: 11.5px; color: var(--ink-faint); margin: 10px 0 0; line-height: 1.6; }
 .cp-item .up, .chip-grid .up { color: var(--rise); } .cp-item .dn, .chip-grid .dn { color: var(--fall); }
 .chip-rows { margin: 10px 0 0; border-top: 1px solid var(--line); padding-top: 10px; }
@@ -1004,7 +1014,7 @@ CHIPS_HTML = """
 """
 
 CHIPS_JS = r"""
-const CP = { win: 5, tab: 'fbuy' };
+const CP = { win: 5, tab: 'abuy' };
 function zhang(n) {
   if (n === null || n === undefined) return '—';
   const a = Math.abs(n), sg = n > 0 ? '+' : n < 0 ? '−' : '';
@@ -1012,7 +1022,9 @@ function zhang(n) {
 }
 function pp(x, d = 2) { return x === null || x === undefined ? '' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(d); }
 const CP_TABS = [
+  ['abuy', '三大法人合計買超', 'daily'], ['asell', '合計賣超', 'daily'],
   ['fbuy', '外資買超', 'daily'], ['fsell', '外資賣超', 'daily'], ['tbuy', '投信買超', 'daily'], ['tsell', '投信賣超', 'daily'],
+  ['dbuy', '自營商買超', 'daily'], ['dsell', '自營商賣超', 'daily'],
   ['small', '散戶增加', 'weekly'], ['big', '大戶增加', 'weekly'], ['margin', '融資增加', 'margin'],
 ];
 function cpRows() {
@@ -1021,7 +1033,7 @@ function cpRows() {
   for (const [sid, r] of Object.entries(CHIPS.s)) {
     const st = STOCK_BY_ID[sid]; if (!st) continue;
     let key = null, val = '', cls = '';
-    if (['fbuy', 'fsell', 'tbuy', 'tsell'].includes(CP.tab)) {
+    if (/^[ftda](buy|sell)$/.test(CP.tab)) {
       const k = CP.tab[0], z = r[k + w], p = r[k + w + 'p'];
       if (z === undefined) continue;
       key = p !== undefined ? p : z / 1e6;
@@ -1047,6 +1059,44 @@ function yi(x, d = 1) {
   if (x === null || x === undefined) return '—';
   return (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: d });
 }
+// --- 籌碼圖: hidden until the button is pressed; one series at a time ---
+const CHART_SERIES = [['a', '合計'], ['f', '外資'], ['t', '投信'], ['d', '自營商']];
+const CHART_OPEN = {};      // key -> series code, present = open
+function flowBars(dates, vals, unit) {
+  const ok = vals.map(v => v === null || v === undefined ? null : v);
+  const W = 600, H = 110, n = ok.length || 1, bw = W / n;
+  const mx = Math.max(1e-9, ...ok.map(v => Math.abs(v || 0)));
+  const bars = ok.map((v, i) => {
+    if (v === null) return '';
+    const h = Math.abs(v) / mx * (H / 2 - 4), y = v >= 0 ? H / 2 - h : H / 2;
+    return `<rect x="${(i * bw + bw * 0.15).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * 0.7).toFixed(1)}" height="${Math.max(1, h).toFixed(1)}" style="fill:var(${v >= 0 ? '--rise' : '--fall'})"><title>${dates[i]} ${v >= 0 ? '+' : ''}${v.toLocaleString()}${unit}</title></rect>`;
+  }).join('');
+  const sum = ok.reduce((a, v) => a + (v || 0), 0);
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="每日買賣超">` +
+    `<line x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}" stroke="var(--line-strong)" vector-effect="non-scaling-stroke"/>${bars}</svg>` +
+    `<div class="cap"><span>紅=買超、綠=賣超,最大 ${mx.toLocaleString(undefined, { maximumFractionDigits: 0 })}${unit} · 期間合計 <b class="${sum >= 0 ? 'up' : 'dn'}">${sum >= 0 ? '+' : ''}${sum.toLocaleString(undefined, { maximumFractionDigits: 1 })}${unit}</b></span>` +
+    `<span>${dates[0] || ''} ~ ${dates[dates.length - 1] || ''}</span></div>`;
+}
+function chartBlock(key, dates, seriesOf, unit) {
+  const open = CHART_OPEN[key];
+  const toggle = `<button type="button" class="ch-toggle" data-chart-key="${key}">${open ? '收起圖表' : '顯示圖表'}</button>`;
+  if (!open) return `<div class="ch-wrap">${toggle}</div>`;
+  const tabs = CHART_SERIES.map(([c, lab]) => `<button type="button" class="ch-series${c === open ? ' active' : ''}" data-chart-key="${key}" data-series="${c}">${lab}</button>`).join('');
+  return `<div class="ch-wrap">${toggle}<span class="ch-tabs">${tabs}</span><div class="mk-chart">${flowBars(dates, seriesOf(open), unit)}</div></div>`;
+}
+function rerenderChart(key) {
+  if (key === 'market') renderMarketChips();
+  else document.querySelectorAll(`[data-chip-sid="${key}"]`).forEach(el => { el.outerHTML = chipHtml({ stock_id: key }); });
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.ch-toggle, .ch-series');
+  if (!b) return;
+  e.stopPropagation();
+  const key = b.dataset.chartKey;
+  if (b.classList.contains('ch-toggle')) { if (CHART_OPEN[key]) delete CHART_OPEN[key]; else CHART_OPEN[key] = 'a'; }
+  else CHART_OPEN[key] = b.dataset.series;
+  rerenderChart(key);
+}, true);
 function renderMarketChips() {
   const el = document.getElementById('cp-market');
   const days = CHIPS && CHIPS.market && CHIPS.market.days || [];
@@ -1089,22 +1139,13 @@ function renderMarketChips() {
     if (f5 < 0 && d5 > 0) read += '(外資賣、散戶融資買,籌碼往散戶移動)';
     else if (f5 > 0 && d5 < 0) read += '(外資買、融資減少,籌碼往法人集中)';
   }
-  // bar chart: daily foreign net (億)
-  const W = 600, H = 90, n = flows.length, bw = W / n;
-  const mx = Math.max(1, ...flows.map(r => Math.abs(r.f)));
-  const bars = flows.map((r, i) => {
-    const h = Math.abs(r.f) / mx * (H / 2 - 4), y = r.f >= 0 ? H / 2 - h : H / 2;
-    return `<rect x="${(i * bw + bw * 0.15).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * 0.7).toFixed(1)}" height="${Math.max(1, h).toFixed(1)}" style="fill:var(${r.f >= 0 ? '--rise' : '--fall'})"><title>${r.d} 外資 ${yi(r.f)}億 · 投信 ${yi(r.t)}億</title></rect>`;
-  }).join('');
   el.innerHTML = `<div class="mk-title"><b>大盤籌碼(上市)</b><span>至 ${esc(last.d)} · 單位:億元</span></div>` +
     `<p class="mk-read">${read}。</p>` +
     `<table class="mk-tbl"><thead><tr><th>買賣超</th><th>今日</th><th>近5日</th><th>近20日</th></tr></thead><tbody>` +
     row('外資', 'f') + row('投信', 't') + row('自營商', 'dl') +
     `<tr><td>三大法人合計</td>` + [1, 5, 20].map(k => { const v = k <= flows.length ? tot(k) : null; return `<td class="${cls(v)}">${v === null ? '—' : yi(v)}</td>`; }).join('') + `</tr></tbody></table>` +
     (tiles.length ? `<div class="mk-tiles">${tiles.join('')}</div>` : '') +
-    `<div class="mk-chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="外資每日買賣超">` +
-    `<line x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}" stroke="var(--line-strong)" vector-effect="non-scaling-stroke"/>${bars}</svg>` +
-    `<div class="cap"><span>外資每日買賣超(紅=買超、綠=賣超,最大 ${mx.toFixed(0)} 億)</span><span>${esc(flows[0].d)} ~ ${esc(last.d)}</span></div></div>`;
+    chartBlock('market', flows.map(r => r.d), c => flows.map(r => c === 'a' ? +((r.f || 0) + (r.t || 0) + (r.dl || 0)).toFixed(2) : r[c === 'd' ? 'dl' : c]), '億');
 }
 function renderChipsPanel() {
   const box = document.getElementById('chips-panel');
@@ -1123,6 +1164,10 @@ function renderChipsPanel() {
     [5, 20].forEach(n => bar.appendChild(btn(`近${n}日`, CP.win === n, () => { CP.win = n; renderChipsPanel(); })));
   }
   document.getElementById('cp-desc').textContent = {
+    abuy: `近${CP.win}個交易日三大法人(外資+投信+自營商)合計買超最多的股票,依占股本比例排序。`,
+    asell: `近${CP.win}個交易日三大法人合計賣超最多的股票,依占股本比例排序。`,
+    dbuy: `近${CP.win}個交易日自營商(自行買賣+避險)買超最多的股票,依占股本比例排序。自營商避險部位多,常是權證、ETF造市帶來的,參考性比外資投信低。`,
+    dsell: `近${CP.win}個交易日自營商賣超最多的股票,依占股本比例排序。`,
     fbuy: `近${CP.win}個交易日外資(不含外資自營商)累計買超最多的股票,依占股本比例排序。`,
     fsell: `近${CP.win}個交易日外資累計賣超最多的股票,依占股本比例排序。`,
     tbuy: `近${CP.win}個交易日投信累計買超最多的股票,依占股本比例排序。投信規模比外資小,在中小型股的影響通常比較明顯。`,
@@ -1156,6 +1201,8 @@ function chipHtml(stock) {
   const cells = [
     cell('外資 近5日', flow('f', 5), sc(r.f5)), cell('外資 近20日', flow('f', 20), sc(r.f20)),
     cell('投信 近5日', flow('t', 5), sc(r.t5)), cell('投信 近20日', flow('t', 20), sc(r.t20)),
+    cell('自營商 近5日', flow('d', 5), sc(r.d5)), cell('自營商 近20日', flow('d', 20), sc(r.d20)),
+    cell('<b>三大法人合計</b> 近5日', flow('a', 5), sc(r.a5)), cell('<b>三大法人合計</b> 近20日', flow('a', 20), sc(r.a20)),
   ];
   if (r.mb !== undefined) cells.push(cell('融資餘額(近20日)', `${r.mb.toLocaleString()}張 (${zhang(r.mb20)})`, sc(r.mb20)));
   if (r.big400 !== undefined) {
@@ -1163,7 +1210,13 @@ function chipHtml(stock) {
     cells.push(cell('散戶<50張 持股', `${r.small.toFixed(1)}%${r.d_small !== undefined ? ` (${pp(r.d_small)})` : ''}`, sc(r.d_small)));
     cells.push(cell('股東人數', `${r.holders.toLocaleString()}${r.d_holders !== undefined ? ` (${r.d_holders > 0 ? '+' : ''}${r.d_holders.toLocaleString()})` : ''}`, ''));
   }
-  return `<div class="chip-rows"><h4>籌碼 <small style="font-weight:400;color:var(--ink-faint)">括號:占股本,或跟上週比的百分點</small></h4><div class="chip-grid">${cells.join('')}</div></div>`;
+  const hd = CHIPS.hd || [];
+  const chart = r.h && hd.length ? chartBlock(stock.stock_id, hd, c => r.h.map(x => {
+    if (!x) return null;
+    if (c === 'a') return x.every(v => v === null) ? null : (x[0] || 0) + (x[1] || 0) + (x[2] || 0);
+    return x[{ f: 0, t: 1, d: 2 }[c]];
+  }), '張') : '';
+  return `<div class="chip-rows" data-chip-sid="${stock.stock_id}"><h4>籌碼 <small style="font-weight:400;color:var(--ink-faint)">括號:占股本,或跟上週比的百分點</small></h4><div class="chip-grid">${cells.join('')}</div>${chart}</div>`;
 }
 """
 
