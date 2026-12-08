@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-08T01:52:55+00:00",
+ "generated": "2026-12-08T09:14:26+00:00",
  "since": "2026-05-29",
- "last": "2026-12-07",
+ "last": "2026-12-08",
  "seeded_from_history": true,
  "groups": [
   {
@@ -14,31 +14,31 @@
     "w_bb_breakout_upper",
     "bb_breakout_upper"
    ],
-   "fired": 5357,
+   "fired": 5359,
    "5": {
-    "n": 5305,
-    "mean": 0.00143,
-    "median": -0.00151,
-    "hit": 0.4905,
-    "dates": 123,
-    "episodes": 26
+    "n": 5308,
+    "mean": 0.00144,
+    "median": -0.0015,
+    "hit": 0.4906,
+    "dates": 124,
+    "episodes": 27
    },
    "regime": {
     "down": {
      "5": {
-      "n": 206,
-      "mean": -0.02017,
+      "n": 209,
+      "mean": -0.01942,
       "median": -0.03269,
-      "hit": 0.3398,
-      "dates": 21,
+      "hit": 0.3445,
+      "dates": 22,
       "episodes": 6
      },
      "20": {
-      "n": 120,
-      "mean": -0.03812,
-      "median": -0.01613,
-      "hit": 0.3833,
-      "dates": 8,
+      "n": 126,
+      "mean": -0.03575,
+      "median": -0.01293,
+      "hit": 0.4048,
+      "dates": 9,
       "episodes": 3
      },
      "60": {
@@ -68,29 +68,29 @@
       "episodes": 6
      },
      "60": {
-      "n": 3312,
-      "mean": 0.00686,
-      "median": -0.0109,
-      "hit": 0.4695,
-      "dates": 69,
+      "n": 3345,
+      "mean": 0.00718,
+      "median": -0.01022,
+      "hit": 0.472,
+      "dates": 70,
       "episodes": 2
      }
     }
    },
    "20": {
-    "n": 5133,
-    "mean": -0.01165,
-    "median": -0.01784,
-    "hit": 0.4165,
-    "dates": 110,
+    "n": 5139,
+    "mean": -0.01162,
+    "median": -0.01775,
+    "hit": 0.417,
+    "dates": 111,
     "episodes": 6
    },
    "60": {
-    "n": 3329,
-    "mean": 0.00625,
-    "median": -0.01131,
-    "hit": 0.4686,
-    "dates": 70,
+    "n": 3362,
+    "mean": 0.00658,
+    "median": -0.01074,
+    "hit": 0.4711,
+    "dates": 71,
     "episodes": 2
    },
    "backtest60": 0.02595,
@@ -117,31 +117,31 @@
     "w_bb_breakout_lower",
     "bb_breakout_lower"
    ],
-   "fired": 3876,
+   "fired": 3882,
    "5": {
-    "n": 3831,
-    "mean": 0.00804,
+    "n": 3832,
+    "mean": 0.00805,
     "median": 0.00388,
-    "hit": 0.5181,
-    "dates": 120,
-    "episodes": 26
+    "hit": 0.5183,
+    "dates": 121,
+    "episodes": 27
    },
    "regime": {
     "down": {
      "5": {
-      "n": 2300,
-      "mean": 0.00934,
+      "n": 2301,
+      "mean": 0.00936,
       "median": 0.00447,
-      "hit": 0.5226,
-      "dates": 23,
+      "hit": 0.5228,
+      "dates": 24,
       "episodes": 6
      },
      "20": {
-      "n": 1041,
-      "mean": 0.01721,
-      "median": 0.00096,
-      "hit": 0.5053,
-      "dates": 8,
+      "n": 1088,
+      "mean": 0.01856,
+      "median": 0.00495,
+      "hit": 0.5184,
+      "dates": 9,
       "episodes": 3
      },
      "60": {
@@ -171,29 +171,29 @@
       "episodes": 6
      },
      "60": {
-      "n": 762,
-      "mean": 0.02475,
-      "median": -0.02205,
-      "hit": 0.437,
-      "dates": 64,
+      "n": 772,
+      "mean": 0.02453,
+      "median": -0.02228,
+      "hit": 0.4365,
+      "dates": 65,
       "episodes": 2
      }
     }
    },
    "20": {
-    "n": 2554,
-    "mean": 0.01854,
-    "median": 0.0067,
-    "hit": 0.5231,
-    "dates": 105,
+    "n": 2601,
+    "mean": 0.01908,
+    "median": 0.00873,
+    "hit": 0.5283,
+    "dates": 106,
     "episodes": 6
    },
    "60": {
-    "n": 885,
-    "mean": 0.02788,
+    "n": 895,
+    "mean": 0.02766,
     "median": -0.02281,
-    "hit": 0.4395,
-    "dates": 65,
+    "hit": 0.4391,
+    "dates": 66,
     "episodes": 2
    },
    "backtest60": -0.01481,
@@ -235,11 +235,11 @@
       "episodes": 5
      },
      "20": {
-      "n": 48,
-      "mean": -0.0352,
-      "median": -0.01702,
-      "hit": 0.3542,
-      "dates": 8,
+      "n": 49,
+      "mean": -0.03415,
+      "median": -0.01536,
+      "hit": 0.3673,
+      "dates": 9,
       "episodes": 3
      },
      "60": {
@@ -269,29 +269,29 @@
       "episodes": 6
      },
      "60": {
-      "n": 768,
-      "mean": 0.00353,
-      "median": -0.00683,
-      "hit": 0.4805,
-      "dates": 69,
+      "n": 778,
+      "mean": 0.00425,
+      "median": -0.00604,
+      "hit": 0.4846,
+      "dates": 70,
       "episodes": 2
      }
     }
    },
    "20": {
-    "n": 1176,
-    "mean": -0.01713,
+    "n": 1177,
+    "mean": -0.0171,
     "median": -0.02184,
-    "hit": 0.3971,
-    "dates": 110,
+    "hit": 0.3976,
+    "dates": 111,
     "episodes": 6
    },
    "60": {
-    "n": 773,
-    "mean": 0.00272,
-    "median": -0.00754,
-    "hit": 0.4787,
-    "dates": 70,
+    "n": 783,
+    "mean": 0.00345,
+    "median": -0.00627,
+    "hit": 0.4828,
+    "dates": 71,
     "episodes": 2
    },
    "backtest60": 0.03131,
@@ -313,7 +313,7 @@
    "codes": [
     "rsi_oversold"
    ],
-   "fired": 883,
+   "fired": 884,
    "5": {
     "n": 877,
     "mean": 0.01272,
@@ -333,11 +333,11 @@
       "episodes": 6
      },
      "20": {
-      "n": 258,
-      "mean": 0.02641,
-      "median": 0.01654,
-      "hit": 0.5504,
-      "dates": 8,
+      "n": 275,
+      "mean": 0.02622,
+      "median": 0.01872,
+      "hit": 0.5527,
+      "dates": 9,
       "episodes": 3
      },
      "60": {
@@ -367,29 +367,29 @@
       "episodes": 6
      },
      "60": {
-      "n": 87,
-      "mean": 0.07087,
+      "n": 89,
+      "mean": 0.06838,
       "median": 0.00219,
-      "hit": 0.5057,
-      "dates": 37,
+      "hit": 0.5056,
+      "dates": 38,
       "episodes": 2
      }
     }
    },
    "20": {
-    "n": 469,
-    "mean": 0.0286,
-    "median": 0.01918,
-    "hit": 0.5672,
-    "dates": 75,
+    "n": 486,
+    "mean": 0.02841,
+    "median": 0.01935,
+    "hit": 0.5679,
+    "dates": 76,
     "episodes": 6
    },
    "60": {
-    "n": 114,
-    "mean": 0.07927,
+    "n": 116,
+    "mean": 0.07722,
     "median": 0.00833,
-    "hit": 0.5175,
-    "dates": 38,
+    "hit": 0.5172,
+    "dates": 39,
     "episodes": 2
    },
    "backtest60": -0.01041,
@@ -411,31 +411,31 @@
    "codes": [
     "new_high"
    ],
-   "fired": 1574,
+   "fired": 1575,
    "5": {
-    "n": 1555,
-    "mean": 0.00276,
-    "median": -0.00082,
-    "hit": 0.4965,
-    "dates": 120,
-    "episodes": 26
+    "n": 1556,
+    "mean": 0.00281,
+    "median": -0.00071,
+    "hit": 0.4968,
+    "dates": 121,
+    "episodes": 27
    },
    "regime": {
     "down": {
      "5": {
-      "n": 67,
-      "mean": -0.02343,
-      "median": -0.03269,
-      "hit": 0.3433,
-      "dates": 18,
+      "n": 68,
+      "mean": -0.02185,
+      "median": -0.03144,
+      "hit": 0.3529,
+      "dates": 19,
       "episodes": 6
      },
      "20": {
-      "n": 42,
-      "mean": -0.04777,
-      "median": -0.01912,
-      "hit": 0.3333,
-      "dates": 8,
+      "n": 45,
+      "mean": -0.04482,
+      "median": -0.01869,
+      "hit": 0.3556,
+      "dates": 9,
       "episodes": 3
      },
      "60": {
@@ -465,29 +465,29 @@
       "episodes": 6
      },
      "60": {
-      "n": 972,
-      "mean": 0.00904,
-      "median": -0.01288,
-      "hit": 0.466,
-      "dates": 69,
+      "n": 982,
+      "mean": 0.00939,
+      "median": -0.01217,
+      "hit": 0.4684,
+      "dates": 70,
       "episodes": 2
      }
     }
    },
    "20": {
-    "n": 1501,
-    "mean": -0.0109,
-    "median": -0.01784,
-    "hit": 0.4191,
-    "dates": 110,
+    "n": 1504,
+    "mean": -0.01089,
+    "median": -0.0178,
+    "hit": 0.4195,
+    "dates": 111,
     "episodes": 6
    },
    "60": {
-    "n": 980,
-    "mean": 0.00817,
-    "median": -0.01327,
-    "hit": 0.4653,
-    "dates": 70,
+    "n": 990,
+    "mean": 0.00852,
+    "median": -0.01243,
+    "hit": 0.4677,
+    "dates": 71,
     "episodes": 2
    },
    "backtest60": 0.02016,
@@ -509,31 +509,31 @@
    "codes": [
     "new_low"
    ],
-   "fired": 1379,
+   "fired": 1384,
    "5": {
-    "n": 1352,
-    "mean": 0.00846,
+    "n": 1353,
+    "mean": 0.00849,
     "median": 0.00451,
-    "hit": 0.5259,
-    "dates": 103,
+    "hit": 0.5262,
+    "dates": 104,
     "episodes": 25
    },
    "regime": {
     "down": {
      "5": {
-      "n": 802,
-      "mean": 0.01086,
-      "median": 0.00691,
-      "hit": 0.5436,
-      "dates": 22,
+      "n": 803,
+      "mean": 0.01091,
+      "median": 0.00693,
+      "hit": 0.5442,
+      "dates": 23,
       "episodes": 6
      },
      "20": {
-      "n": 336,
-      "mean": 0.01837,
-      "median": 0.00487,
-      "hit": 0.5208,
-      "dates": 8,
+      "n": 351,
+      "mean": 0.02058,
+      "median": 0.01118,
+      "hit": 0.5385,
+      "dates": 9,
       "episodes": 3
      },
      "60": {
@@ -563,29 +563,29 @@
       "episodes": 6
      },
      "60": {
-      "n": 265,
-      "mean": 0.0359,
+      "n": 269,
+      "mean": 0.03572,
       "median": -0.01091,
-      "hit": 0.483,
-      "dates": 49,
+      "hit": 0.4833,
+      "dates": 50,
       "episodes": 2
      }
     }
    },
    "20": {
-    "n": 883,
-    "mean": 0.02482,
-    "median": 0.01441,
-    "hit": 0.5583,
-    "dates": 89,
+    "n": 898,
+    "mean": 0.02558,
+    "median": 0.01563,
+    "hit": 0.5646,
+    "dates": 90,
     "episodes": 6
    },
    "60": {
-    "n": 311,
-    "mean": 0.03407,
+    "n": 315,
+    "mean": 0.03394,
     "median": -0.01637,
-    "hit": 0.4727,
-    "dates": 50,
+    "hit": 0.473,
+    "dates": 51,
     "episodes": 2
    },
    "backtest60": -0.02042,
@@ -725,31 +725,31 @@
    "codes": [
     "volume_spike"
    ],
-   "fired": 1433,
+   "fired": 1434,
    "5": {
-    "n": 1392,
-    "mean": -0.00114,
-    "median": -0.00383,
-    "hit": 0.4684,
-    "dates": 123,
-    "episodes": 26
+    "n": 1403,
+    "mean": -0.00113,
+    "median": -0.00385,
+    "hit": 0.4683,
+    "dates": 124,
+    "episodes": 27
    },
    "regime": {
     "down": {
      "5": {
-      "n": 211,
-      "mean": -0.00693,
-      "median": -0.00741,
-      "hit": 0.4692,
-      "dates": 22,
+      "n": 222,
+      "mean": -0.00661,
+      "median": -0.00709,
+      "hit": 0.4685,
+      "dates": 23,
       "episodes": 6
      },
      "20": {
-      "n": 87,
-      "mean": 0.00372,
-      "median": 0.00094,
-      "hit": 0.5057,
-      "dates": 8,
+      "n": 96,
+      "mean": 0.00466,
+      "median": -0.00053,
+      "hit": 0.5,
+      "dates": 9,
       "episodes": 3
      },
      "60": {
@@ -779,29 +779,29 @@
       "episodes": 6
      },
      "60": {
-      "n": 759,
-      "mean": -0.01769,
-      "median": -0.04203,
-      "hit": 0.3808,
-      "dates": 69,
+      "n": 768,
+      "mean": -0.01803,
+      "median": -0.0421,
+      "hit": 0.3789,
+      "dates": 70,
       "episodes": 2
      }
     }
    },
    "20": {
-    "n": 1254,
-    "mean": -0.01026,
-    "median": -0.01766,
-    "hit": 0.4306,
-    "dates": 109,
+    "n": 1263,
+    "mean": -0.01009,
+    "median": -0.01768,
+    "hit": 0.4307,
+    "dates": 110,
     "episodes": 6
    },
    "60": {
-    "n": 774,
-    "mean": -0.01713,
+    "n": 783,
+    "mean": -0.01746,
     "median": -0.04218,
-    "hit": 0.3798,
-    "dates": 70,
+    "hit": 0.378,
+    "dates": 71,
     "episodes": 2
    },
    "backtest60": 0.00965,
@@ -1012,31 +1012,31 @@
     "macd_golden_cross",
     "macd_death_cross"
    ],
-   "fired": 3025,
+   "fired": 3041,
    "5": {
-    "n": 2885,
-    "mean": 0.00157,
-    "median": -0.00427,
-    "hit": 0.4652,
-    "dates": 125,
-    "episodes": 26
+    "n": 2909,
+    "mean": 0.00153,
+    "median": -0.0042,
+    "hit": 0.4658,
+    "dates": 126,
+    "episodes": 27
    },
    "regime": {
     "down": {
      "5": {
-      "n": 403,
-      "mean": -0.0075,
-      "median": -0.0103,
-      "hit": 0.4268,
-      "dates": 23,
+      "n": 427,
+      "mean": -0.0073,
+      "median": -0.00928,
+      "hit": 0.4333,
+      "dates": 24,
       "episodes": 6
      },
      "20": {
-      "n": 165,
-      "mean": -0.02322,
+      "n": 171,
+      "mean": -0.02133,
       "median": -0.02362,
-      "hit": 0.303,
-      "dates": 8,
+      "hit": 0.3099,
+      "dates": 9,
       "episodes": 3
      },
      "60": {
@@ -1066,29 +1066,29 @@
       "episodes": 6
      },
      "60": {
-      "n": 1615,
-      "mean": -0.00552,
-      "median": -0.03343,
-      "hit": 0.4099,
-      "dates": 69,
+      "n": 1637,
+      "mean": -0.00612,
+      "median": -0.0333,
+      "hit": 0.4093,
+      "dates": 70,
       "episodes": 2
      }
     }
    },
    "20": {
-    "n": 2624,
-    "mean": -0.00265,
+    "n": 2630,
+    "mean": -0.00258,
     "median": -0.01327,
-    "hit": 0.4341,
-    "dates": 110,
+    "hit": 0.4342,
+    "dates": 111,
     "episodes": 6
    },
    "60": {
-    "n": 1634,
-    "mean": -0.00638,
-    "median": -0.03391,
-    "hit": 0.4088,
-    "dates": 70,
+    "n": 1656,
+    "mean": -0.00696,
+    "median": -0.03365,
+    "hit": 0.4082,
+    "dates": 71,
     "episodes": 2
    },
    "backtest60": -0.0023,
@@ -1128,11 +1128,11 @@
       "episodes": 5
      },
      "20": {
-      "n": 48,
-      "mean": -0.0352,
-      "median": -0.01702,
-      "hit": 0.3542,
-      "dates": 8,
+      "n": 49,
+      "mean": -0.03415,
+      "median": -0.01536,
+      "hit": 0.3673,
+      "dates": 9,
       "episodes": 3
      },
      "60": {
@@ -1162,58 +1162,58 @@
       "episodes": 6
      },
      "60": {
-      "n": 768,
-      "mean": 0.00353,
-      "median": -0.00683,
-      "hit": 0.4805,
-      "dates": 69,
+      "n": 778,
+      "mean": 0.00425,
+      "median": -0.00604,
+      "hit": 0.4846,
+      "dates": 70,
       "episodes": 2
      }
     }
    },
    "20": {
-    "n": 1176,
-    "mean": -0.01713,
+    "n": 1177,
+    "mean": -0.0171,
     "median": -0.02184,
-    "hit": 0.3971,
-    "dates": 110,
+    "hit": 0.3976,
+    "dates": 111,
     "episodes": 6
    },
    "60": {
-    "n": 773,
-    "mean": 0.00272,
-    "median": -0.00754,
-    "hit": 0.4787,
-    "dates": 70,
+    "n": 783,
+    "mean": 0.00345,
+    "median": -0.00627,
+    "hit": 0.4828,
+    "dates": 71,
     "episodes": 2
    }
   },
   "bb_breakout_upper": {
-   "fired": 1272,
+   "fired": 1273,
    "5": {
-    "n": 1258,
+    "n": 1260,
     "mean": 0.00163,
     "median": -0.00151,
     "hit": 0.4881,
-    "dates": 116,
-    "episodes": 25
+    "dates": 117,
+    "episodes": 26
    },
    "regime": {
     "down": {
      "5": {
-      "n": 51,
-      "mean": -0.02052,
+      "n": 53,
+      "mean": -0.0195,
       "median": -0.03018,
-      "hit": 0.3725,
-      "dates": 17,
-      "episodes": 5
+      "hit": 0.3774,
+      "dates": 18,
+      "episodes": 6
      },
      "20": {
-      "n": 26,
-      "mean": -0.0273,
-      "median": 0.0013,
-      "hit": 0.5769,
-      "dates": 8,
+      "n": 28,
+      "mean": -0.02305,
+      "median": 0.00655,
+      "hit": 0.6071,
+      "dates": 9,
       "episodes": 3
      },
      "60": {
@@ -1243,58 +1243,58 @@
       "episodes": 6
      },
      "60": {
-      "n": 750,
-      "mean": 0.00717,
-      "median": -0.00999,
-      "hit": 0.468,
-      "dates": 69,
+      "n": 763,
+      "mean": 0.0074,
+      "median": -0.00835,
+      "hit": 0.4718,
+      "dates": 70,
       "episodes": 2
      }
     }
    },
    "20": {
-    "n": 1209,
-    "mean": -0.01372,
-    "median": -0.01971,
-    "hit": 0.4086,
-    "dates": 107,
+    "n": 1211,
+    "mean": -0.01365,
+    "median": -0.01957,
+    "hit": 0.4096,
+    "dates": 108,
     "episodes": 6
    },
    "60": {
-    "n": 754,
-    "mean": 0.00646,
-    "median": -0.01056,
-    "hit": 0.4668,
-    "dates": 70,
+    "n": 767,
+    "mean": 0.0067,
+    "median": -0.00905,
+    "hit": 0.4707,
+    "dates": 71,
     "episodes": 2
    }
   },
   "new_high": {
-   "fired": 1574,
+   "fired": 1575,
    "5": {
-    "n": 1555,
-    "mean": 0.00276,
-    "median": -0.00082,
-    "hit": 0.4965,
-    "dates": 120,
-    "episodes": 26
+    "n": 1556,
+    "mean": 0.00281,
+    "median": -0.00071,
+    "hit": 0.4968,
+    "dates": 121,
+    "episodes": 27
    },
    "regime": {
     "down": {
      "5": {
-      "n": 67,
-      "mean": -0.02343,
-      "median": -0.03269,
-      "hit": 0.3433,
-      "dates": 18,
+      "n": 68,
+      "mean": -0.02185,
+      "median": -0.03144,
+      "hit": 0.3529,
+      "dates": 19,
       "episodes": 6
      },
      "20": {
-      "n": 42,
-      "mean": -0.04777,
-      "median": -0.01912,
-      "hit": 0.3333,
-      "dates": 8,
+      "n": 45,
+      "mean": -0.04482,
+      "median": -0.01869,
+      "hit": 0.3556,
+      "dates": 9,
       "episodes": 3
      },
      "60": {
@@ -1324,58 +1324,58 @@
       "episodes": 6
      },
      "60": {
-      "n": 972,
-      "mean": 0.00904,
-      "median": -0.01288,
-      "hit": 0.466,
-      "dates": 69,
+      "n": 982,
+      "mean": 0.00939,
+      "median": -0.01217,
+      "hit": 0.4684,
+      "dates": 70,
       "episodes": 2
      }
     }
    },
    "20": {
-    "n": 1501,
-    "mean": -0.0109,
-    "median": -0.01784,
-    "hit": 0.4191,
-    "dates": 110,
+    "n": 1504,
+    "mean": -0.01089,
+    "median": -0.0178,
+    "hit": 0.4195,
+    "dates": 111,
     "episodes": 6
    },
    "60": {
-    "n": 980,
-    "mean": 0.00817,
-    "median": -0.01327,
-    "hit": 0.4653,
-    "dates": 70,
+    "n": 990,
+    "mean": 0.00852,
+    "median": -0.01243,
+    "hit": 0.4677,
+    "dates": 71,
     "episodes": 2
    }
   },
   "volume_spike": {
-   "fired": 1433,
+   "fired": 1434,
    "5": {
-    "n": 1392,
-    "mean": -0.00114,
-    "median": -0.00383,
-    "hit": 0.4684,
-    "dates": 123,
-    "episodes": 26
+    "n": 1403,
+    "mean": -0.00113,
+    "median": -0.00385,
+    "hit": 0.4683,
+    "dates": 124,
+    "episodes": 27
    },
    "regime": {
     "down": {
      "5": {
-      "n": 211,
-      "mean": -0.00693,
-      "median": -0.00741,
-      "hit": 0.4692,
-      "dates": 22,
+      "n": 222,
+      "mean": -0.00661,
+      "median": -0.00709,
+      "hit": 0.4685,
+      "dates": 23,
       "episodes": 6
      },
      "20": {
-      "n": 87,
-      "mean": 0.00372,
-      "median": 0.00094,
-      "hit": 0.5057,
-      "dates": 8,
+      "n": 96,
+      "mean": 0.00466,
+      "median": -0.00053,
+      "hit": 0.5,
+      "dates": 9,
       "episodes": 3
      },
      "60": {
@@ -1405,58 +1405,58 @@
       "episodes": 6
      },
      "60": {
-      "n": 759,
-      "mean": -0.01769,
-      "median": -0.04203,
-      "hit": 0.3808,
-      "dates": 69,
+      "n": 768,
+      "mean": -0.01803,
+      "median": -0.0421,
+      "hit": 0.3789,
+      "dates": 70,
       "episodes": 2
      }
     }
    },
    "20": {
-    "n": 1254,
-    "mean": -0.01026,
-    "median": -0.01766,
-    "hit": 0.4306,
-    "dates": 109,
+    "n": 1263,
+    "mean": -0.01009,
+    "median": -0.01768,
+    "hit": 0.4307,
+    "dates": 110,
     "episodes": 6
    },
    "60": {
-    "n": 774,
-    "mean": -0.01713,
+    "n": 783,
+    "mean": -0.01746,
     "median": -0.04218,
-    "hit": 0.3798,
-    "dates": 70,
+    "hit": 0.378,
+    "dates": 71,
     "episodes": 2
    }
   },
   "macd_death_cross": {
-   "fired": 813,
+   "fired": 815,
    "5": {
-    "n": 799,
-    "mean": -5e-05,
-    "median": -0.0081,
-    "hit": 0.4493,
-    "dates": 116,
-    "episodes": 26
+    "n": 800,
+    "mean": -2e-05,
+    "median": -0.00792,
+    "hit": 0.45,
+    "dates": 117,
+    "episodes": 27
    },
    "regime": {
     "down": {
      "5": {
-      "n": 104,
-      "mean": 0.00199,
-      "median": 0.00046,
-      "hit": 0.5096,
-      "dates": 17,
-      "episodes": 5
+      "n": 105,
+      "mean": 0.00217,
+      "median": 0.00073,
+      "hit": 0.5143,
+      "dates": 18,
+      "episodes": 6
      },
      "20": {
-      "n": 68,
-      "mean": -0.00677,
-      "median": -0.02026,
-      "hit": 0.3676,
-      "dates": 8,
+      "n": 70,
+      "mean": -0.00301,
+      "median": -0.01847,
+      "hit": 0.3857,
+      "dates": 9,
       "episodes": 3
      },
      "60": {
@@ -1486,50 +1486,50 @@
       "episodes": 6
      },
      "60": {
-      "n": 432,
-      "mean": -0.00212,
-      "median": -0.0254,
-      "hit": 0.4144,
-      "dates": 66,
+      "n": 443,
+      "mean": -0.00233,
+      "median": -0.02543,
+      "hit": 0.4131,
+      "dates": 67,
       "episodes": 2
      }
     }
    },
    "20": {
-    "n": 756,
-    "mean": -0.00548,
-    "median": -0.01451,
-    "hit": 0.418,
-    "dates": 107,
+    "n": 758,
+    "mean": -0.00514,
+    "median": -0.01422,
+    "hit": 0.4195,
+    "dates": 108,
     "episodes": 6
    },
    "60": {
-    "n": 439,
-    "mean": -0.00208,
-    "median": -0.02543,
-    "hit": 0.4146,
-    "dates": 67,
+    "n": 450,
+    "mean": -0.00228,
+    "median": -0.02558,
+    "hit": 0.4133,
+    "dates": 68,
     "episodes": 2
    }
   },
   "macd_golden_cross": {
-   "fired": 842,
+   "fired": 844,
    "5": {
-    "n": 807,
-    "mean": 0.00549,
-    "median": -0.00274,
-    "hit": 0.4734,
-    "dates": 113,
+    "n": 821,
+    "mean": 0.00514,
+    "median": -0.00292,
+    "hit": 0.4726,
+    "dates": 114,
     "episodes": 26
    },
    "regime": {
     "down": {
      "5": {
-      "n": 147,
-      "mean": 0.00063,
+      "n": 161,
+      "mean": -0.0007,
       "median": -0.00928,
-      "hit": 0.4014,
-      "dates": 19,
+      "hit": 0.4037,
+      "dates": 20,
       "episodes": 6
      },
      "20": {
@@ -1567,11 +1567,11 @@
       "episodes": 6
      },
      "60": {
-      "n": 450,
-      "mean": -0.00736,
+      "n": 452,
+      "mean": -0.00822,
       "median": -0.03391,
-      "hit": 0.4178,
-      "dates": 65,
+      "hit": 0.4159,
+      "dates": 66,
       "episodes": 2
      }
     }
@@ -1585,32 +1585,32 @@
     "episodes": 6
    },
    "60": {
-    "n": 451,
-    "mean": -0.00729,
+    "n": 453,
+    "mean": -0.00815,
     "median": -0.03391,
-    "hit": 0.4191,
-    "dates": 66,
+    "hit": 0.4172,
+    "dates": 67,
     "episodes": 2
    }
   },
   "ma_golden_cross": {
-   "fired": 670,
+   "fired": 674,
    "5": {
-    "n": 594,
-    "mean": 0.00651,
-    "median": 0.00044,
-    "hit": 0.5034,
-    "dates": 106,
+    "n": 601,
+    "mean": 0.00654,
+    "median": 0.00055,
+    "hit": 0.5042,
+    "dates": 107,
     "episodes": 25
    },
    "regime": {
     "down": {
      "5": {
-      "n": 42,
-      "mean": -0.02566,
-      "median": -0.03229,
-      "hit": 0.3333,
-      "dates": 12,
+      "n": 49,
+      "mean": -0.02071,
+      "median": -0.02932,
+      "hit": 0.3673,
+      "dates": 13,
       "episodes": 6
      },
      "20": {
@@ -1648,11 +1648,11 @@
       "episodes": 6
      },
      "60": {
-      "n": 370,
-      "mean": -0.01478,
-      "median": -0.03689,
-      "hit": 0.4,
-      "dates": 61,
+      "n": 371,
+      "mean": -0.01481,
+      "median": -0.03661,
+      "hit": 0.3989,
+      "dates": 62,
       "episodes": 2
      }
     }
@@ -1666,40 +1666,40 @@
     "episodes": 6
    },
    "60": {
-    "n": 371,
-    "mean": -0.01511,
-    "median": -0.03718,
-    "hit": 0.3989,
-    "dates": 62,
+    "n": 372,
+    "mean": -0.01514,
+    "median": -0.03689,
+    "hit": 0.3978,
+    "dates": 63,
     "episodes": 2
    }
   },
   "new_low": {
-   "fired": 1379,
+   "fired": 1384,
    "5": {
-    "n": 1352,
-    "mean": 0.00846,
+    "n": 1353,
+    "mean": 0.00849,
     "median": 0.00451,
-    "hit": 0.5259,
-    "dates": 103,
+    "hit": 0.5262,
+    "dates": 104,
     "episodes": 25
    },
    "regime": {
     "down": {
      "5": {
-      "n": 802,
-      "mean": 0.01086,
-      "median": 0.00691,
-      "hit": 0.5436,
-      "dates": 22,
+      "n": 803,
+      "mean": 0.01091,
+      "median": 0.00693,
+      "hit": 0.5442,
+      "dates": 23,
       "episodes": 6
      },
      "20": {
-      "n": 336,
-      "mean": 0.01837,
-      "median": 0.00487,
-      "hit": 0.5208,
-      "dates": 8,
+      "n": 351,
+      "mean": 0.02058,
+      "median": 0.01118,
+      "hit": 0.5385,
+      "dates": 9,
       "episodes": 3
      },
      "60": {
@@ -1729,58 +1729,58 @@
       "episodes": 6
      },
      "60": {
-      "n": 265,
-      "mean": 0.0359,
+      "n": 269,
+      "mean": 0.03572,
       "median": -0.01091,
-      "hit": 0.483,
-      "dates": 49,
+      "hit": 0.4833,
+      "dates": 50,
       "episodes": 2
      }
     }
    },
    "20": {
-    "n": 883,
-    "mean": 0.02482,
-    "median": 0.01441,
-    "hit": 0.5583,
-    "dates": 89,
+    "n": 898,
+    "mean": 0.02558,
+    "median": 0.01563,
+    "hit": 0.5646,
+    "dates": 90,
     "episodes": 6
    },
    "60": {
-    "n": 311,
-    "mean": 0.03407,
+    "n": 315,
+    "mean": 0.03394,
     "median": -0.01637,
-    "hit": 0.4727,
-    "dates": 50,
+    "hit": 0.473,
+    "dates": 51,
     "episodes": 2
    }
   },
   "ma_death_cross": {
-   "fired": 700,
+   "fired": 708,
    "5": {
-    "n": 685,
-    "mean": -0.00543,
-    "median": -0.00732,
-    "hit": 0.4409,
-    "dates": 113,
-    "episodes": 26
+    "n": 687,
+    "mean": -0.00538,
+    "median": -0.00728,
+    "hit": 0.4425,
+    "dates": 114,
+    "episodes": 27
    },
    "regime": {
     "down": {
      "5": {
-      "n": 110,
-      "mean": -0.0204,
-      "median": -0.01853,
-      "hit": 0.4182,
-      "dates": 17,
+      "n": 112,
+      "mean": -0.0198,
+      "median": -0.01723,
+      "hit": 0.4286,
+      "dates": 18,
       "episodes": 6
      },
      "20": {
-      "n": 85,
-      "mean": -0.03875,
+      "n": 89,
+      "mean": -0.03774,
       "median": -0.03099,
-      "hit": 0.2235,
-      "dates": 8,
+      "hit": 0.2247,
+      "dates": 9,
       "episodes": 3
      },
      "60": {
@@ -1810,34 +1810,34 @@
       "episodes": 6
      },
      "60": {
-      "n": 363,
-      "mean": 0.00215,
+      "n": 371,
+      "mean": 0.00059,
       "median": -0.03491,
-      "hit": 0.405,
-      "dates": 65,
+      "hit": 0.407,
+      "dates": 66,
       "episodes": 2
      }
     }
    },
    "20": {
-    "n": 656,
-    "mean": -0.0052,
-    "median": -0.01642,
-    "hit": 0.4223,
-    "dates": 104,
+    "n": 660,
+    "mean": -0.00527,
+    "median": -0.01699,
+    "hit": 0.4212,
+    "dates": 105,
     "episodes": 6
    },
    "60": {
-    "n": 373,
-    "mean": -0.00166,
+    "n": 381,
+    "mean": -0.00309,
     "median": -0.03783,
-    "hit": 0.3995,
-    "dates": 66,
+    "hit": 0.4016,
+    "dates": 67,
     "episodes": 2
    }
   },
   "rsi_oversold": {
-   "fired": 883,
+   "fired": 884,
    "5": {
     "n": 877,
     "mean": 0.01272,
@@ -1857,11 +1857,11 @@
       "episodes": 6
      },
      "20": {
-      "n": 258,
-      "mean": 0.02641,
-      "median": 0.01654,
-      "hit": 0.5504,
-      "dates": 8,
+      "n": 275,
+      "mean": 0.02622,
+      "median": 0.01872,
+      "hit": 0.5527,
+      "dates": 9,
       "episodes": 3
      },
      "60": {
@@ -1891,29 +1891,29 @@
       "episodes": 6
      },
      "60": {
-      "n": 87,
-      "mean": 0.07087,
+      "n": 89,
+      "mean": 0.06838,
       "median": 0.00219,
-      "hit": 0.5057,
-      "dates": 37,
+      "hit": 0.5056,
+      "dates": 38,
       "episodes": 2
      }
     }
    },
    "20": {
-    "n": 469,
-    "mean": 0.0286,
-    "median": 0.01918,
-    "hit": 0.5672,
-    "dates": 75,
+    "n": 486,
+    "mean": 0.02841,
+    "median": 0.01935,
+    "hit": 0.5679,
+    "dates": 76,
     "episodes": 6
    },
    "60": {
-    "n": 114,
-    "mean": 0.07927,
+    "n": 116,
+    "mean": 0.07722,
     "median": 0.00833,
-    "hit": 0.5175,
-    "dates": 38,
+    "hit": 0.5172,
+    "dates": 39,
     "episodes": 2
    }
   },
@@ -1938,11 +1938,11 @@
       "episodes": 6
      },
      "20": {
-      "n": 363,
-      "mean": 0.00737,
-      "median": -0.0101,
-      "hit": 0.4545,
-      "dates": 8,
+      "n": 378,
+      "mean": 0.00926,
+      "median": -0.00541,
+      "hit": 0.4735,
+      "dates": 9,
       "episodes": 3
      },
      "60": {
@@ -1972,29 +1972,29 @@
       "episodes": 6
      },
      "60": {
-      "n": 374,
-      "mean": 0.00699,
+      "n": 378,
+      "mean": 0.00708,
       "median": -0.03602,
-      "hit": 0.3877,
-      "dates": 50,
+      "hit": 0.3862,
+      "dates": 51,
       "episodes": 2
      }
     }
    },
    "20": {
-    "n": 1017,
-    "mean": 0.007,
-    "median": -0.00894,
-    "hit": 0.4621,
-    "dates": 89,
+    "n": 1032,
+    "mean": 0.0077,
+    "median": -0.00787,
+    "hit": 0.469,
+    "dates": 90,
     "episodes": 6
    },
    "60": {
-    "n": 424,
-    "mean": 0.01056,
+    "n": 428,
+    "mean": 0.0106,
     "median": -0.03708,
-    "hit": 0.3939,
-    "dates": 51,
+    "hit": 0.3925,
+    "dates": 52,
     "episodes": 2
    }
   },
@@ -2810,23 +2810,23 @@
    }
   },
   "close_above_ma20": {
-   "fired": 196,
+   "fired": 212,
    "5": {
-    "n": 125,
-    "mean": -0.01542,
-    "median": -0.01615,
-    "hit": 0.352,
-    "dates": 13,
+    "n": 154,
+    "mean": -0.01633,
+    "median": -0.01962,
+    "hit": 0.3182,
+    "dates": 14,
     "episodes": 3
    },
    "regime": {
     "down": {
      "5": {
-      "n": 125,
-      "mean": -0.01542,
-      "median": -0.01615,
-      "hit": 0.352,
-      "dates": 13,
+      "n": 154,
+      "mean": -0.01633,
+      "median": -0.01962,
+      "hit": 0.3182,
+      "dates": 14,
       "episodes": 3
      },
      "20": {
@@ -2856,23 +2856,23 @@
    }
   },
   "close_above_ma5": {
-   "fired": 423,
+   "fired": 449,
    "5": {
-    "n": 359,
-    "mean": 0.00406,
-    "median": -0.01081,
-    "hit": 0.454,
-    "dates": 13,
+    "n": 373,
+    "mean": 0.00473,
+    "median": -0.00788,
+    "hit": 0.4638,
+    "dates": 14,
     "episodes": 3
    },
    "regime": {
     "down": {
      "5": {
-      "n": 359,
-      "mean": 0.00406,
-      "median": -0.01081,
-      "hit": 0.454,
-      "dates": 13,
+      "n": 373,
+      "mean": 0.00473,
+      "median": -0.00788,
+      "hit": 0.4638,
+      "dates": 14,
       "episodes": 3
      },
      "20": {
@@ -2902,23 +2902,23 @@
    }
   },
   "close_below_ma5": {
-   "fired": 528,
+   "fired": 531,
    "5": {
-    "n": 331,
-    "mean": -0.01015,
-    "median": -0.01525,
-    "hit": 0.423,
-    "dates": 12,
+    "n": 343,
+    "mean": -0.0084,
+    "median": -0.01237,
+    "hit": 0.4402,
+    "dates": 13,
     "episodes": 3
    },
    "regime": {
     "down": {
      "5": {
-      "n": 331,
-      "mean": -0.01015,
-      "median": -0.01525,
-      "hit": 0.423,
-      "dates": 12,
+      "n": 343,
+      "mean": -0.0084,
+      "median": -0.01237,
+      "hit": 0.4402,
+      "dates": 13,
       "episodes": 3
      },
      "20": {
@@ -2948,23 +2948,23 @@
    }
   },
   "close_below_ma20": {
-   "fired": 177,
+   "fired": 180,
    "5": {
-    "n": 68,
-    "mean": -0.0215,
-    "median": -0.02307,
-    "hit": 0.3382,
-    "dates": 11,
+    "n": 73,
+    "mean": -0.01759,
+    "median": -0.01976,
+    "hit": 0.3836,
+    "dates": 12,
     "episodes": 3
    },
    "regime": {
     "down": {
      "5": {
-      "n": 68,
-      "mean": -0.0215,
-      "median": -0.02307,
-      "hit": 0.3382,
-      "dates": 11,
+      "n": 73,
+      "mean": -0.01759,
+      "median": -0.01976,
+      "hit": 0.3836,
+      "dates": 12,
       "episodes": 3
      },
      "20": {
@@ -2994,7 +2994,7 @@
    }
   },
   "bias_neg_15": {
-   "fired": 231,
+   "fired": 232,
    "5": {
     "n": 228,
     "mean": 0.05039,
@@ -3132,23 +3132,23 @@
    }
   },
   "wp_bb_breakout_lower": {
-   "fired": 126,
+   "fired": 129,
    "5": {
-    "n": 116,
-    "mean": 0.00225,
-    "median": -0.00515,
-    "hit": 0.4828,
-    "dates": 5,
+    "n": 117,
+    "mean": 0.00262,
+    "median": -0.0047,
+    "hit": 0.4872,
+    "dates": 6,
     "episodes": 2
    },
    "regime": {
     "down": {
      "5": {
-      "n": 116,
-      "mean": 0.00225,
-      "median": -0.00515,
-      "hit": 0.4828,
-      "dates": 5,
+      "n": 117,
+      "mean": 0.00262,
+      "median": -0.0047,
+      "hit": 0.4872,
+      "dates": 6,
       "episodes": 2
      },
      "20": {
@@ -3178,23 +3178,23 @@
    }
   },
   "wp_wma_death_cross": {
-   "fired": 112,
+   "fired": 121,
    "5": {
-    "n": 76,
-    "mean": 0.01155,
-    "median": -0.0102,
-    "hit": 0.4079,
-    "dates": 5,
+    "n": 84,
+    "mean": 0.01311,
+    "median": -0.00701,
+    "hit": 0.4405,
+    "dates": 6,
     "episodes": 2
    },
    "regime": {
     "down": {
      "5": {
-      "n": 76,
-      "mean": 0.01155,
-      "median": -0.0102,
-      "hit": 0.4079,
-      "dates": 5,
+      "n": 84,
+      "mean": 0.01311,
+      "median": -0.00701,
+      "hit": 0.4405,
+      "dates": 6,
       "episodes": 2
      },
      "20": {
@@ -3270,23 +3270,23 @@
    }
   },
   "wp_rsi_overbought": {
-   "fired": 7,
+   "fired": 8,
    "5": {
-    "n": 5,
-    "mean": -0.06871,
-    "median": -0.10563,
-    "hit": 0.2,
-    "dates": 5,
+    "n": 6,
+    "mean": -0.04752,
+    "median": -0.082,
+    "hit": 0.3333,
+    "dates": 6,
     "episodes": 2
    },
    "regime": {
     "down": {
      "5": {
-      "n": 5,
-      "mean": -0.06871,
-      "median": -0.10563,
-      "hit": 0.2,
-      "dates": 5,
+      "n": 6,
+      "mean": -0.04752,
+      "median": -0.082,
+      "hit": 0.3333,
+      "dates": 6,
       "episodes": 2
      },
      "20": {
@@ -3316,23 +3316,23 @@
    }
   },
   "wp_new_low": {
-   "fired": 32,
+   "fired": 36,
    "5": {
-    "n": 22,
-    "mean": -0.03548,
-    "median": -0.0408,
-    "hit": 0.2273,
-    "dates": 5,
+    "n": 24,
+    "mean": -0.02848,
+    "median": -0.0325,
+    "hit": 0.2917,
+    "dates": 6,
     "episodes": 2
    },
    "regime": {
     "down": {
      "5": {
-      "n": 22,
-      "mean": -0.03548,
-      "median": -0.0408,
-      "hit": 0.2273,
-      "dates": 5,
+      "n": 24,
+      "mean": -0.02848,
+      "median": -0.0325,
+      "hit": 0.2917,
+      "dates": 6,
       "episodes": 2
      },
      "20": {
@@ -3362,23 +3362,23 @@
    }
   },
   "wp_rsi_oversold": {
-   "fired": 33,
+   "fired": 36,
    "5": {
-    "n": 25,
-    "mean": 0.0127,
-    "median": 0.01903,
-    "hit": 0.6,
-    "dates": 5,
+    "n": 27,
+    "mean": 0.01506,
+    "median": 0.02523,
+    "hit": 0.6296,
+    "dates": 6,
     "episodes": 2
    },
    "regime": {
     "down": {
      "5": {
-      "n": 25,
-      "mean": 0.0127,
-      "median": 0.01903,
-      "hit": 0.6,
-      "dates": 5,
+      "n": 27,
+      "mean": 0.01506,
+      "median": 0.02523,
+      "hit": 0.6296,
+      "dates": 6,
       "episodes": 2
      },
      "20": {
@@ -3408,24 +3408,24 @@
    }
   },
   "wp_macd_golden_cross": {
-   "fired": 11,
+   "fired": 13,
    "5": {
-    "n": 3,
-    "mean": -0.02398,
-    "median": -0.05788,
-    "hit": 0.3333,
-    "dates": 2,
-    "episodes": 1
+    "n": 5,
+    "mean": 0.0055,
+    "median": 0.0272,
+    "hit": 0.6,
+    "dates": 3,
+    "episodes": 2
    },
    "regime": {
     "down": {
      "5": {
-      "n": 3,
-      "mean": -0.02398,
-      "median": -0.05788,
-      "hit": 0.3333,
-      "dates": 2,
-      "episodes": 1
+      "n": 5,
+      "mean": 0.0055,
+      "median": 0.0272,
+      "hit": 0.6,
+      "dates": 3,
+      "episodes": 2
      },
      "20": {
       "n": 0
@@ -3456,22 +3456,22 @@
   "wp_bb_breakout_upper": {
    "fired": 4,
    "5": {
-    "n": 3,
-    "mean": -0.06084,
-    "median": -0.06061,
+    "n": 4,
+    "mean": -0.05315,
+    "median": -0.05878,
     "hit": 0.0,
-    "dates": 2,
-    "episodes": 1
+    "dates": 3,
+    "episodes": 2
    },
    "regime": {
     "down": {
      "5": {
-      "n": 3,
-      "mean": -0.06084,
-      "median": -0.06061,
+      "n": 4,
+      "mean": -0.05315,
+      "median": -0.05878,
       "hit": 0.0,
-      "dates": 2,
-      "episodes": 1
+      "dates": 3,
+      "episodes": 2
      },
      "20": {
       "n": 0
@@ -3502,22 +3502,22 @@
   "wp_new_high": {
    "fired": 5,
    "5": {
-    "n": 3,
-    "mean": -0.08083,
-    "median": -0.06497,
+    "n": 4,
+    "mean": -0.06815,
+    "median": -0.06279,
     "hit": 0.0,
-    "dates": 3,
-    "episodes": 1
+    "dates": 4,
+    "episodes": 2
    },
    "regime": {
     "down": {
      "5": {
-      "n": 3,
-      "mean": -0.08083,
-      "median": -0.06497,
+      "n": 4,
+      "mean": -0.06815,
+      "median": -0.06279,
       "hit": 0.0,
-      "dates": 3,
-      "episodes": 1
+      "dates": 4,
+      "episodes": 2
      },
      "20": {
       "n": 0
@@ -3546,23 +3546,23 @@
    }
   },
   "bias_pos_15": {
-   "fired": 17,
+   "fired": 19,
    "5": {
-    "n": 2,
-    "mean": -0.10692,
-    "median": -0.10692,
-    "hit": 0.0,
-    "dates": 2,
+    "n": 6,
+    "mean": -0.05645,
+    "median": -0.05748,
+    "hit": 0.3333,
+    "dates": 3,
     "episodes": 1
    },
    "regime": {
     "down": {
      "5": {
-      "n": 2,
-      "mean": -0.10692,
-      "median": -0.10692,
-      "hit": 0.0,
-      "dates": 2,
+      "n": 6,
+      "mean": -0.05645,
+      "median": -0.05748,
+      "hit": 0.3333,
+      "dates": 3,
       "episodes": 1
      },
      "20": {
@@ -3628,7 +3628,7 @@
    }
   },
   "wp_wma_golden_cross": {
-   "fired": 1,
+   "fired": 2,
    "5": {
     "n": 0
    },
