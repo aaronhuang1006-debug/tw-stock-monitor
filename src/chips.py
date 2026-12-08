@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS chip_daily (
     PRIMARY KEY (stock_id, date)
 );
 CREATE TABLE IF NOT EXISTS chip_days (date TEXT PRIMARY KEY, t86 INTEGER, margin INTEGER);
+CREATE TABLE IF NOT EXISTS chip_days_tpex (date TEXT PRIMARY KEY, t86 INTEGER, margin INTEGER);
 """
 
 
@@ -68,6 +69,76 @@ def _margin(date: str) -> dict[str, int] | None:
             # columns: 代號, 名稱, 融資 買進, 賣出, 現金償還, 前日餘額, 今日餘額, ...
             return {r[0].strip(): _num(r[6]) for r in t["data"] if r[0].strip() and r[0].strip() != "合計"}
     return None
+
+
+def _roc(date: str) -> str:
+    y, m, d = date.split("-")
+    return f"{int(y) - 1911}/{m}/{d}"
+
+
+def _tpex_insti(date: str) -> dict[str, tuple[int, int, int]] | None:
+    """TPEx (上櫃) 三大法人買賣明細: columns 4 = 外資(不含外資自營商)買賣超, 13 = 投信, 22 = 自營商合計."""
+    j = json.loads(_get("https://www.tpex.org.tw/web/stock/3insti/daily_trade/3itrade_hedge_result.php"
+                        f"?l=zh-tw&o=json&se=EW&t=D&d={_roc(date)}"))
+    tables = j.get("tables") or []
+    rows = tables[0].get("data") if tables else j.get("aaData")
+    if not rows:
+        return None
+    return {r[0].strip(): (_num(r[4]), _num(r[13]), _num(r[22])) for r in rows if len(r) > 22}
+
+
+def _tpex_margin(date: str) -> dict[str, int] | None:
+    """TPEx 融資融券餘額: column 6 = 資餘額(張)."""
+    j = json.loads(_get("https://www.tpex.org.tw/web/stock/margin_trading/margin_balance/margin_bal_result.php"
+                        f"?l=zh-tw&o=json&d={_roc(date)}"))
+    tables = j.get("tables") or []
+    rows = tables[0].get("data") if tables else j.get("aaData")
+    if not rows:
+        return None
+    return {r[0].strip(): _num(r[6]) for r in rows if len(r) > 6}
+
+
+def _store(conn, d: str, t: dict | None, m: dict | None) -> None:
+    if t:
+        conn.executemany(
+            """INSERT INTO chip_daily (stock_id, date, foreign_net, trust_net, dealer_net) VALUES (?,?,?,?,?)
+               ON CONFLICT(stock_id, date) DO UPDATE SET foreign_net=excluded.foreign_net,
+               trust_net=excluded.trust_net, dealer_net=excluded.dealer_net""",
+            [(sid, d, *v) for sid, v in t.items()])
+    if m:
+        conn.executemany(
+            """INSERT INTO chip_daily (stock_id, date, margin_balance) VALUES (?,?,?)
+               ON CONFLICT(stock_id, date) DO UPDATE SET margin_balance=excluded.margin_balance""",
+            [(sid, d, v) for sid, v in m.items()])
+
+
+def update_tpex(conn, trading_days: list[str], max_fetch: int = 60) -> dict:
+    """Same as update_daily for OTC (上櫃) stocks."""
+    conn.executescript(SCHEMA)
+    have = {d: (t, m) for d, t, m in conn.execute("SELECT date, t86, margin FROM chip_days_tpex")}
+    fetched, failed = 0, []
+    for d in sorted(trading_days, reverse=True):
+        t_ok, m_ok = have.get(d, (0, 0))
+        if t_ok and m_ok:
+            continue
+        if fetched >= max_fetch:
+            break
+        try:
+            t = None if t_ok else _tpex_insti(d)
+            if not t_ok:
+                fetched += 1; time.sleep(TWSE_PAUSE)
+            m = None if m_ok else _tpex_margin(d)
+            if not m_ok:
+                fetched += 1; time.sleep(TWSE_PAUSE)
+        except Exception as exc:  # noqa: BLE001
+            failed.append(f"{d}: {exc}")
+            time.sleep(TWSE_PAUSE)
+            continue
+        _store(conn, d, t, m)
+        conn.execute("INSERT INTO chip_days_tpex (date, t86, margin) VALUES (?,?,?) ON CONFLICT(date) DO UPDATE SET "
+                     "t86=max(t86, excluded.t86), margin=max(margin, excluded.margin)", (d, int(bool(t or t_ok)), int(bool(m or m_ok))))
+        conn.commit()
+    return {"requests": fetched, "failed": failed}
 
 
 def update_daily(conn, trading_days: list[str], max_fetch: int = 60) -> dict:
@@ -224,6 +295,14 @@ def run(conn, stock_ids: list[str], end_date: str, weekly_path: Path) -> dict | 
         print(f"[chips] weekly TDCC: {wk}", file=sys.stderr)
     except Exception as exc:  # noqa: BLE001
         print(f"[chips] weekly update failed: {exc}", file=sys.stderr)
+    try:
+        # only fetch OTC data when the universe has stocks the TWSE files don't cover
+        known = {r[0] for r in conn.execute("SELECT DISTINCT stock_id FROM chip_daily WHERE date = (SELECT MAX(date) FROM chip_days WHERE t86 = 1)")}
+        if any(sid not in known and not sid.startswith("00") for sid in stock_ids):
+            tp = update_tpex(conn, trading_days(conn, end_date))
+            print(f"[chips] tpex: {tp['requests']} requests, failed {tp['failed'][:3]}", file=sys.stderr)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[chips] tpex update failed: {exc}", file=sys.stderr)
     try:
         mk = update_market(conn, trading_days(conn, end_date))
         print(f"[chips] market: {mk['requests']} requests, failed {mk['failed'][:3]}", file=sys.stderr)
