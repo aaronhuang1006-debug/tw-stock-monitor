@@ -959,6 +959,28 @@ CHIPS_CSS = """
 .cp-item .val { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; white-space: nowrap; }
 .cp-item .val small { color: var(--ink-faint); }
 .cp-item .mine { font-size: 10.5px; padding: 0 5px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
+.cp-market { margin: 0 0 18px; }
+.cp-market[hidden] { display: none; }
+.cp-sub { font-size: 14px; margin: 0 0 8px; color: var(--ink); }
+.mk-title { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.mk-title b { font-size: 14px; color: var(--ink); }
+.mk-title span { font-size: 12px; color: var(--ink-faint); }
+.mk-read { font-size: 13px; color: var(--ink-soft); margin: 0 0 10px; line-height: 1.6; }
+.mk-read b { color: var(--ink); }
+.mk-tbl { width: 100%; min-width: 0 !important; table-layout: auto; border-collapse: collapse; font-size: 13px; margin-bottom: 10px; }
+.mk-tbl th { font-weight: 500; color: var(--ink-faint); font-size: 12px; text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.mk-tbl th:first-child, .mk-tbl td:first-child { text-align: left; }
+.mk-tbl td { text-align: right; padding: 5px 6px; border-bottom: 1px dashed var(--line); font-family: "IBM Plex Mono", monospace; white-space: nowrap; }
+.mk-tbl td:first-child { font-family: inherit; color: var(--ink-soft); }
+.mk-tbl .up { color: var(--rise); } .mk-tbl .dn { color: var(--fall); }
+.mk-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.mk-tile { background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+.mk-tile .l { font-size: 12px; color: var(--ink-soft); }
+.mk-tile .v { font-family: "IBM Plex Mono", monospace; font-size: 18px; color: var(--ink); }
+.mk-tile .d { font-size: 11.5px; color: var(--ink-faint); }
+.mk-tile .up { color: var(--rise); } .mk-tile .dn { color: var(--fall); }
+.mk-chart svg { display: block; width: 100%; height: 90px; }
+.mk-chart .cap { font-size: 11.5px; color: var(--ink-faint); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .cp-note { font-size: 11.5px; color: var(--ink-faint); margin: 10px 0 0; line-height: 1.6; }
 .cp-item .up, .chip-grid .up { color: var(--rise); } .cp-item .dn, .chip-grid .dn { color: var(--fall); }
 .chip-rows { margin: 10px 0 0; border-top: 1px solid var(--line); padding-top: 10px; }
@@ -972,10 +994,12 @@ CHIPS_CSS = """
 CHIPS_HTML = """
   <section id="chips-panel" class="chips-panel" aria-label="籌碼動向" hidden>
     <div class="cp-head"><h2>籌碼動向</h2><span id="cp-when" class="cp-when"></span></div>
+    <div id="cp-market" class="cp-market" hidden></div>
+    <h3 class="cp-sub">個股排行</h3>
     <div id="cp-bar" class="cp-bar"></div>
     <p id="cp-desc" class="cp-desc"></p>
     <div id="cp-list" class="cp-list"></div>
-    <p class="cp-note">法人買賣超與融資來自證交所,股權分散表來自集保結算所(每週五的資料,週六公布)。「占股本」是買賣超股數除以集保總股數。這些只描述「誰在買、誰在賣」,還沒有經過回測驗證,不列為訊號。</p>
+    <p class="cp-note">大盤籌碼只算上市(不含上櫃)。外資台指期淨空單常被當成避險或看空的指標,但也可能是在對沖現貨部位,要搭配現貨買賣超一起看。法人買賣超與融資來自證交所,台指期部位來自期交所,股權分散表來自集保結算所(每週五的資料,週六公布)。「占股本」是買賣超股數除以集保總股數。這些只描述「誰在買、誰在賣」,還沒有經過回測驗證,不列為訊號。</p>
   </section>
 """
 
@@ -1019,10 +1043,74 @@ function cpRows() {
   }
   return rows.sort((a, b) => b.key - a.key).slice(0, 12);
 }
+function yi(x, d = 1) {
+  if (x === null || x === undefined) return '—';
+  return (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: d });
+}
+function renderMarketChips() {
+  const el = document.getElementById('cp-market');
+  const days = CHIPS && CHIPS.market && CHIPS.market.days || [];
+  const flows = days.filter(r => r.f !== null && r.f !== undefined);
+  if (!el || !flows.length) { if (el) el.hidden = true; return; }
+  el.hidden = false;
+  const sum = (key, n) => flows.slice(-n).reduce((a, r) => a + (r[key] || 0), 0);
+  const cls = x => x > 0 ? 'up' : x < 0 ? 'dn' : '';
+  const row = (lab, key) => `<tr><td>${lab}</td>` + [1, 5, 20].map(n => {
+    const v = n <= flows.length ? sum(key, n) : null; return `<td class="${cls(v)}">${v === null ? '—' : yi(v)}</td>`;
+  }).join('') + '</tr>';
+  const last = flows[flows.length - 1];
+  const tot = n => sum('f', n) + sum('t', n) + sum('dl', n);
+  // margin balance and futures positions
+  const mg = days.filter(r => r.mg !== null && r.mg !== undefined);
+  const ff = days.filter(r => r.ff !== null && r.ff !== undefined);
+  const back = (arr, k, n) => arr.length > n ? arr[arr.length - 1 - n][k] : null;
+  const tiles = [];
+  if (mg.length) {
+    const cur = mg[mg.length - 1].mg, p5 = back(mg, 'mg', 5), p20 = back(mg, 'mg', 20) ?? mg[0].mg;
+    tiles.push(`<div class="mk-tile"><div class="l">融資餘額(上市,散戶槓桿)</div><div class="v">${cur.toLocaleString()} 億</div>` +
+      `<div class="d">${p5 !== null ? `比5日前 <span class="${cls(cur - p5)}">${yi(cur - p5)}億</span>` : ''}` +
+      `${p20 !== null ? ` · 比${mg.length > 20 ? 20 : mg.length - 1}日前 <span class="${cls(cur - p20)}">${yi(cur - p20)}億</span>` : ''}</div></div>`);
+  }
+  if (ff.length) {
+    const cur = ff[ff.length - 1].ff, p1 = back(ff, 'ff', 1), p20 = back(ff, 'ff', 20) ?? ff[0].ff;
+    const side = cur < 0 ? '淨空單' : '淨多單';
+    tiles.push(`<div class="mk-tile"><div class="l">外資台指期未平倉(${side})</div><div class="v ${cls(cur)}">${yi(cur, 0)} 口</div>` +
+      `<div class="d">${p1 !== null ? `比前一日 <span class="${cls(cur - p1)}">${yi(cur - p1, 0)}</span>` : ''}` +
+      `${p20 !== null ? ` · 比${ff.length > 20 ? 20 : ff.length - 1}日前 <span class="${cls(cur - p20)}">${yi(cur - p20, 0)}</span>` : ''}</div></div>`);
+    const ft = ff[ff.length - 1].ft;
+    if (ft !== null && ft !== undefined) tiles.push(`<div class="mk-tile"><div class="l">投信台指期未平倉</div><div class="v ${cls(ft)}">${yi(ft, 0)} 口</div><div class="d">投信多單常是避險或基金部位,和外資分開看</div></div>`);
+  }
+  // one-line read, descriptive only
+  const f5 = sum('f', 5), f20 = sum('f', Math.min(20, flows.length));
+  let read = `近5日外資${f5 >= 0 ? '買超' : '賣超'} <b>${Math.abs(f5).toFixed(0)}億</b>,近${Math.min(20, flows.length)}日${f20 >= 0 ? '買超' : '賣超'} <b>${Math.abs(f20).toFixed(0)}億</b>`;
+  if (mg.length > 5) { const d5 = mg[mg.length - 1].mg - mg[mg.length - 6].mg; read += `;融資近5日${d5 >= 0 ? '增加' : '減少'} ${Math.abs(d5).toFixed(0)}億`; }
+  if (mg.length > 5 && Math.sign(f5) !== 0) {
+    const d5 = mg[mg.length - 1].mg - mg[mg.length - 6].mg;
+    if (f5 < 0 && d5 > 0) read += '(外資賣、散戶融資買,籌碼往散戶移動)';
+    else if (f5 > 0 && d5 < 0) read += '(外資買、融資減少,籌碼往法人集中)';
+  }
+  // bar chart: daily foreign net (億)
+  const W = 600, H = 90, n = flows.length, bw = W / n;
+  const mx = Math.max(1, ...flows.map(r => Math.abs(r.f)));
+  const bars = flows.map((r, i) => {
+    const h = Math.abs(r.f) / mx * (H / 2 - 4), y = r.f >= 0 ? H / 2 - h : H / 2;
+    return `<rect x="${(i * bw + bw * 0.15).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * 0.7).toFixed(1)}" height="${Math.max(1, h).toFixed(1)}" style="fill:var(${r.f >= 0 ? '--rise' : '--fall'})"><title>${r.d} 外資 ${yi(r.f)}億 · 投信 ${yi(r.t)}億</title></rect>`;
+  }).join('');
+  el.innerHTML = `<div class="mk-title"><b>大盤籌碼(上市)</b><span>至 ${esc(last.d)} · 單位:億元</span></div>` +
+    `<p class="mk-read">${read}。</p>` +
+    `<table class="mk-tbl"><thead><tr><th>買賣超</th><th>今日</th><th>近5日</th><th>近20日</th></tr></thead><tbody>` +
+    row('外資', 'f') + row('投信', 't') + row('自營商', 'dl') +
+    `<tr><td>三大法人合計</td>` + [1, 5, 20].map(k => { const v = k <= flows.length ? tot(k) : null; return `<td class="${cls(v)}">${v === null ? '—' : yi(v)}</td>`; }).join('') + `</tr></tbody></table>` +
+    (tiles.length ? `<div class="mk-tiles">${tiles.join('')}</div>` : '') +
+    `<div class="mk-chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="外資每日買賣超">` +
+    `<line x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}" stroke="var(--line-strong)" vector-effect="non-scaling-stroke"/>${bars}</svg>` +
+    `<div class="cap"><span>外資每日買賣超(紅=買超、綠=賣超,最大 ${mx.toFixed(0)} 億)</span><span>${esc(flows[0].d)} ~ ${esc(last.d)}</span></div></div>`;
+}
 function renderChipsPanel() {
   const box = document.getElementById('chips-panel');
   if (!box || !CHIPS || !CHIPS.s || !Object.keys(CHIPS.s).length) return;
   box.hidden = false;
+  renderMarketChips();
   document.getElementById('cp-when').textContent =
     `法人/融資至 ${CHIPS.date}(累積 ${CHIPS.days} 天)` + (CHIPS.week ? ` · 股權分散 ${CHIPS.week} 那週` : '');
   const bar = document.getElementById('cp-bar');

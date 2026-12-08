@@ -14,6 +14,7 @@ import io
 import json
 import sys
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -224,7 +225,131 @@ def run(conn, stock_ids: list[str], end_date: str, weekly_path: Path) -> dict | 
     except Exception as exc:  # noqa: BLE001
         print(f"[chips] weekly update failed: {exc}", file=sys.stderr)
     try:
-        return summarize(conn, stock_ids, end_date, weekly_path)
+        mk = update_market(conn, trading_days(conn, end_date))
+        print(f"[chips] market: {mk['requests']} requests, failed {mk['failed'][:3]}", file=sys.stderr)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[chips] market update failed: {exc}", file=sys.stderr)
+    try:
+        out = summarize(conn, stock_ids, end_date, weekly_path)
+        try:
+            out["market"] = summarize_market(conn, end_date)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[chips] market summary failed: {exc}", file=sys.stderr)
+        return out
     except Exception as exc:  # noqa: BLE001
         print(f"[chips] summary failed: {exc}", file=sys.stderr)
         return None
+
+
+# --- whole market ---------------------------------------------------------------------------------
+# TWSE BFI82U   三大法人買賣金額統計表 (NT$, whole listed market) — daily
+# TWSE MI_MARGN selectType=MS 信用交易統計 (融資金額 balance in 仟元) — daily
+# TAIFEX futContractsDateDown 三大法人台指期(TXF)未平倉 — one request covers a date range
+MARKET_SCHEMA = """
+CREATE TABLE IF NOT EXISTS market_chip (
+    date TEXT PRIMARY KEY,
+    foreign_net REAL, trust_net REAL, dealer_net REAL,   -- NT$
+    margin_amt REAL,                                      -- 融資餘額, NT$ thousands
+    fut_foreign REAL, fut_trust REAL, fut_dealer REAL     -- TXF net open interest, contracts
+);
+"""
+
+
+def _bfi82u(date: str) -> tuple[float, float, float] | None:
+    d = date.replace("-", "")
+    j = json.loads(_get(f"https://www.twse.com.tw/rwd/zh/fund/BFI82U?type=day&dayDate={d}&response=json"))
+    if j.get("stat") != "OK":
+        return None
+    rows = {r[0].strip(): _num(r[3]) for r in j["data"]}
+    foreign = rows.get("外資及陸資(不含外資自營商)", 0)
+    trust = rows.get("投信", 0)
+    dealer = rows.get("自營商(自行買賣)", 0) + rows.get("自營商(避險)", 0)
+    return float(foreign), float(trust), float(dealer)
+
+
+def _margin_total(date: str) -> float | None:
+    d = date.replace("-", "")
+    j = json.loads(_get(f"https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?date={d}&selectType=MS&response=json"))
+    if j.get("stat") != "OK":
+        return None
+    for t in j.get("tables", []):
+        for r in t.get("data", []):
+            if r[0].startswith("融資金額"):
+                return float(_num(r[5]))
+    return None
+
+
+def _taifex_txf(start: str, end: str) -> dict[str, dict[str, float]]:
+    data = urllib.parse.urlencode({"queryStartDate": start.replace("-", "/"), "queryEndDate": end.replace("-", "/"),
+                                   "commodityId": "TXF"}).encode()
+    req = urllib.request.Request("https://www.taifex.com.tw/cht/3/futContractsDateDown", data=data, headers=UA)
+    with urllib.request.urlopen(req, timeout=60) as r:
+        raw = r.read()
+    txt = None
+    for enc in ("utf-8", "cp950", "big5"):
+        try:
+            txt = raw.decode(enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    out: dict[str, dict[str, float]] = {}
+    for line in (txt or "").splitlines()[1:]:
+        c = [x.strip() for x in line.split(",")]
+        if len(c) < 14 or "臺股期貨" not in c[1]:
+            continue
+        d = c[0].replace("/", "-")
+        who = {"外資及陸資": "f", "外資": "f", "投信": "t", "自營商": "d"}.get(c[2])
+        if who:
+            out.setdefault(d, {})[who] = float(_num(c[13]))
+    return out
+
+
+def update_market(conn, trading_days: list[str], max_fetch: int = 60) -> dict:
+    conn.executescript(MARKET_SCHEMA)
+    have = {r[0]: r[1:] for r in conn.execute("SELECT date, foreign_net, margin_amt, fut_foreign FROM market_chip")}
+    fetched, failed = 0, []
+    for d in sorted(trading_days, reverse=True):
+        f_ok, m_ok = have.get(d, (None, None, None))[:2]
+        if f_ok is not None and m_ok is not None:
+            continue
+        if fetched >= max_fetch:
+            break
+        try:
+            if f_ok is None:
+                v = _bfi82u(d); fetched += 1; time.sleep(TWSE_PAUSE)
+                if v:
+                    conn.execute("INSERT INTO market_chip (date, foreign_net, trust_net, dealer_net) VALUES (?,?,?,?) "
+                                 "ON CONFLICT(date) DO UPDATE SET foreign_net=excluded.foreign_net, trust_net=excluded.trust_net, "
+                                 "dealer_net=excluded.dealer_net", (d, *v))
+            if m_ok is None:
+                m = _margin_total(d); fetched += 1; time.sleep(TWSE_PAUSE)
+                if m is not None:
+                    conn.execute("INSERT INTO market_chip (date, margin_amt) VALUES (?,?) "
+                                 "ON CONFLICT(date) DO UPDATE SET margin_amt=excluded.margin_amt", (d, m))
+            conn.commit()
+        except Exception as exc:  # noqa: BLE001
+            failed.append(f"{d}: {exc}")
+            time.sleep(TWSE_PAUSE)
+    # futures: one request for the whole window, refreshed every run (cheap)
+    try:
+        if trading_days:
+            fut = _taifex_txf(min(trading_days), max(trading_days))
+            for d, v in fut.items():
+                conn.execute("INSERT INTO market_chip (date, fut_foreign, fut_trust, fut_dealer) VALUES (?,?,?,?) "
+                             "ON CONFLICT(date) DO UPDATE SET fut_foreign=excluded.fut_foreign, fut_trust=excluded.fut_trust, "
+                             "fut_dealer=excluded.fut_dealer", (d, v.get("f"), v.get("t"), v.get("d")))
+            conn.commit()
+    except Exception as exc:  # noqa: BLE001
+        failed.append(f"taifex: {exc}")
+    return {"requests": fetched, "failed": failed}
+
+
+def summarize_market(conn, end_date: str, n: int = 25) -> dict:
+    conn.executescript(MARKET_SCHEMA)
+    rows = conn.execute("SELECT date, foreign_net, trust_net, dealer_net, margin_amt, fut_foreign, fut_trust, fut_dealer "
+                        "FROM market_chip WHERE date <= ? ORDER BY date DESC LIMIT ?", (end_date, n)).fetchall()
+    rows = rows[::-1]
+    e8 = lambda x: None if x is None else round(x / 1e8, 2)  # NT$ -> 億
+    return {"days": [{"d": r[0], "f": e8(r[1]), "t": e8(r[2]), "dl": e8(r[3]),
+                      "mg": None if r[4] is None else round(r[4] / 1e5, 1),  # 仟元 -> 億
+                      "ff": r[5], "ft": r[6], "fd": r[7]} for r in rows]}
