@@ -1933,6 +1933,7 @@ footer {{ margin-top: 28px; font-size: 12px; color: var(--ink-faint); border-top
     <div class="stat"><p class="label">強勢趨勢</p><p class="value rise">{len({a["stock_id"] for a in alerts if a["signal"] in STRONG_SET})}</p></div>
     <div class="stat"><p class="label">弱勢趨勢</p><p class="value fall">{len({a["stock_id"] for a in alerts if a["signal"] in WEAK_SET})}</p></div>
   </div>
+{CHIPS_HTML if chips else ""}
 {_thermo_html(alerts, n_eval, thermo_note)}
   <div class="search">
     <input type="text" id="search-input" placeholder="{m["placeholder"]}">
@@ -1959,7 +1960,6 @@ footer {{ margin-top: 28px; font-size: 12px; color: var(--ink-faint); border-top
     <span><i class="dot" style="background:var(--line-strong)"></i>參考:均線/MACD/週線交叉、站上/跌破5日線與月線({"" if us else "回測預測力接近0;"}5日線不計入觸發檔數)</span>
   </div>
   <div class="below">
-{CHIPS_HTML if chips else ""}
 {wx_html}
 {trend_ui.TREND_HTML}
 {guide_html}{_track_html(tracking, n_eval)}
